@@ -22,6 +22,24 @@
     <button class="primary" id="addBtn">＋ Agregar URL</button>
   </section>
   <section id="overlayList" class="overlay-list"></section>
+
+  <section class="editor panel">
+    <div class="editor-heading">
+      <div><p class="eyebrow">DISEÑO EN PANTALLA</p><h2>Ajustar posición y tamaño</h2><p>Selecciona un overlay y arrástralo en la vista previa. Usa la esquina para cambiar su tamaño.</p></div>
+      <span id="editorSelection" class="editor-selection">Ningún overlay seleccionado</span>
+    </div>
+    <div class="editor-layout">
+      <div class="canvas-wrap"><div id="editorCanvas" class="editor-canvas"><div class="canvas-empty">Selecciona “Ajustar” en uno de tus overlays para comenzar.</div></div></div>
+      <div class="geometry-controls">
+        <label>Posición X (%)<input id="posX" type="number" min="0" max="100" step="0.1" value="0"></label>
+        <label>Posición Y (%)<input id="posY" type="number" min="0" max="100" step="0.1" value="0"></label>
+        <label>Ancho (%)<input id="sizeW" type="number" min="1" max="100" step="0.1" value="100"></label>
+        <label>Alto (%)<input id="sizeH" type="number" min="1" max="100" step="0.1" value="100"></label>
+        <button id="resetGeometry" class="secondary" type="button">Restablecer tamaño y posición</button>
+        <p class="hint">Medidas relativas al lienzo 16:9. Se guardan automáticamente y se aplican a la salida OBS.</p>
+      </div>
+    </div>
+  </section>
   <section class="settings panel">
     <div><h2>Transiciones</h2><p>Duración aplicada al activar y retirar overlays.</p></div>
     <div class="timings">
