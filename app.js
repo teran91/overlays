@@ -48,12 +48,12 @@ function renderEditor(){
  const label=document.createElement('span');label.className='frame-label';label.textContent=it.name;frame.append(label);
  const handle=document.createElement('button');handle.type='button';handle.className='resize-handle';handle.setAttribute('aria-label','Cambiar tamaño');frame.append(handle);canvas.append(frame);
  const fields=[['posX','x'],['posY','y'],['sizeW','w'],['sizeH','h']];
- fields.forEach(([id,key])=>{$(id).value=geom()[key];$(id).onchange=e=>{const min=(key==='w'||key==='h')?1:0;it[key]=Math.max(min,Math.min(100,Number(e.target.value)||min));save()}});
+ fields.forEach(([id,key])=>{$(id).value=geom()[key];$(id).onchange=e=>{const min=(key==='w'||key==='h')?1:-100;const max=(key==='w'||key==='h')?100:100;const value=Number(e.target.value);it[key]=Math.max(min,Math.min(max,Number.isFinite(value)?value:min));save()}});
  $('resetGeometry').onclick=()=>{Object.assign(it,{x:0,y:0,w:100,h:100});save()};
  let drag=null;
  function begin(e,mode){if(e.button!==0)return;e.preventDefault();const r=canvas.getBoundingClientRect();drag={mode,sx:e.clientX,sy:e.clientY,cw:r.width,ch:r.height,start:geom()};window.addEventListener('pointermove',moving);window.addEventListener('pointerup',ending,{once:true})}
  function moving(e){if(!drag)return;const dx=(e.clientX-drag.sx)/drag.cw*100,dy=(e.clientY-drag.sy)/drag.ch*100,a=drag.start;
-  if(drag.mode==='move'){it.x=Math.max(0,Math.min(100-a.w,a.x+dx));it.y=Math.max(0,Math.min(100-a.h,a.y+dy))}
+  if(drag.mode==='move'){it.x=Math.max(-100,Math.min(100,a.x+dx));it.y=Math.max(-100,Math.min(100,a.y+dy))}
   else{it.w=Math.max(1,Math.min(100-a.x,a.w+dx));it.h=Math.max(1,Math.min(100-a.y,a.h+dy))}
   frame.style.left=it.x+'%';frame.style.top=it.y+'%';frame.style.width=it.w+'%';frame.style.height=it.h+'%';
   $('posX').value=it.x.toFixed(1);$('posY').value=it.y.toFixed(1);$('sizeW').value=it.w.toFixed(1);$('sizeH').value=it.h.toFixed(1);
