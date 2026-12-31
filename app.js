@@ -1,4 +1,4 @@
-const KEY='overlays-live-v1';let data=load(),editing=null,selectedId=null;
+const KEY='overlays-live-v1';let data=load(),editing=null,selectedId=null,editorClockTimer=null;
 const $=id=>document.getElementById(id);
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{items:[],fadeIn:800,fadeOut:800}}catch{return{items:[],fadeIn:800,fadeOut:800}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render();$('activeCount').textContent=data.items.filter(x=>x.enabled).length+' activos';}
@@ -10,9 +10,9 @@ function render(){
  data.items.forEach((it,i)=>{
   const el=document.createElement('article');el.className='overlay-card';
   const toggle=document.createElement('button');toggle.className='toggle '+(it.enabled?'on':'');toggle.setAttribute('aria-label',it.enabled?'Desactivar '+it.name:'Activar '+it.name);toggle.onclick=()=>{it.enabled=!it.enabled;save()};
-  const info=document.createElement('div');info.className='card-info';const b=document.createElement('b');b.textContent=it.name;const sm=document.createElement('small');sm.textContent=it.url;info.append(b,sm);
+  const info=document.createElement('div');info.className='card-info';const b=document.createElement('b');b.textContent=it.name;const sm=document.createElement('small');sm.textContent=it.type==='clock'?'Reloj local · HH:MM:SS':it.url;info.append(b,sm);
   const actions=document.createElement('div');actions.className='card-actions';
-  [['↑','Subir',()=>move(i,-1)],['↓','Bajar',()=>move(i,1)],['✎','Editar',()=>openEdit(i)],['×','Eliminar',()=>removeItem(i)]].forEach(([t,label,fn])=>{let x=document.createElement('button');x.className='icon-btn'+(t==='×'?' danger':'');x.textContent=t;x.title=label;x.onclick=fn;actions.append(x)});
+  [['↑','Subir',()=>move(i,-1)],['↓','Bajar',()=>move(i,1)],...(it.type==='clock'?[]:[['✎','Editar',()=>openEdit(i)]]),['×','Eliminar',()=>removeItem(i)]].forEach(([t,label,fn])=>{let x=document.createElement('button');x.className='icon-btn'+(t==='×'?' danger':'');x.textContent=t;x.title=label;x.onclick=fn;actions.append(x)});
   el.append(toggle,info,actions);list.append(el);
  });
  $('fadeIn').value=data.fadeIn;$('fadeOut').value=data.fadeOut;$('inValue').textContent=(data.fadeIn/1000).toFixed(1)+' s';$('outValue').textContent=(data.fadeOut/1000).toFixed(1)+' s';
@@ -24,6 +24,7 @@ function move(i,d){let j=i+d;if(j<0||j>=data.items.length)return;[data.items[i],
 function removeItem(i){if(confirm('¿Eliminar "'+data.items[i].name+'"?')){const removed=data.items[i];data.items.splice(i,1);if(selectedId===removed.id)selectedId=null;save()}}
 function openEdit(i=null){editing=i;$('dialogTitle').textContent=i===null?'Agregar overlay':'Editar overlay';$('nameInput').value=i===null?'':data.items[i].name;$('urlInput').value=i===null?'':data.items[i].url;$('editDialog').showModal()}
 $('addBtn').onclick=()=>openEdit();
+$('addClockBtn').onclick=()=>{const id=crypto.randomUUID?.()||String(Date.now());data.items.push({id,name:'Reloj local',type:'clock',enabled:false,x:0,y:0,w:35,h:12});selectedId=id;save();toast('Reloj agregado')};
 $('overlayForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();let name=$('nameInput').value.trim(),url=$('urlInput').value.trim();if(!name||!safeUrl(url)){toast('Ingresa un nombre y una URL http(s) válida.');return}if(editing===null)data.items.push({id:crypto.randomUUID?.()||String(Date.now()),name,url,enabled:false,x:0,y:0,w:100,h:100});else Object.assign(data.items[editing],{name,url});$('editDialog').close();save();toast('Overlay guardado')});
 $('fadeIn').oninput=e=>{data.fadeIn=+e.target.value;$('inValue').textContent=(data.fadeIn/1000).toFixed(1)+' s';localStorage.setItem(KEY,JSON.stringify(data))};
 $('fadeOut').oninput=e=>{data.fadeOut=+e.target.value;$('outValue').textContent=(data.fadeOut/1000).toFixed(1)+' s';localStorage.setItem(KEY,JSON.stringify(data))};
@@ -34,6 +35,7 @@ function selectOverlay(id){selectedId=id;renderEditor();document.getElementById(
 function renderEditor(){
  const canvas=$('editorCanvas'),picker=$('overlaySelect');
  if(!canvas||!picker)return;
+ if(editorClockTimer){clearInterval(editorClockTimer);editorClockTimer=null;}
  picker.innerHTML='<option value="">Selecciona un overlay</option>';
  data.items.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.name;picker.append(option)});
  picker.value=data.items.some(item=>item.id===selectedId)?selectedId:'';
@@ -44,7 +46,7 @@ function renderEditor(){
  const geom=()=>({x:Number(it.x??0),y:Number(it.y??0),w:Number(it.w??100),h:Number(it.h??100)});
  const g=geom();
  const frame=document.createElement('div');frame.className='editor-frame';frame.style.left=g.x+'%';frame.style.top=g.y+'%';frame.style.width=g.w+'%';frame.style.height=g.h+'%';
- const preview=document.createElement('iframe');preview.src=it.url;preview.title=it.name;preview.tabIndex=-1;preview.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');frame.append(preview);
+ if(it.type==='clock'){const clock=document.createElement('div');clock.className='editor-clock-preview';const update=()=>{clock.textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date())};update();editorClockTimer=setInterval(update,250);frame.append(clock)}else{const preview=document.createElement('iframe');preview.src=it.url;preview.title=it.name;preview.tabIndex=-1;preview.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');frame.append(preview)}
  const label=document.createElement('span');label.className='frame-label';label.textContent=it.name;frame.append(label);
  const handle=document.createElement('button');handle.type='button';handle.className='resize-handle';handle.setAttribute('aria-label','Cambiar tamaño');frame.append(handle);canvas.append(frame);
  const fields=[['posX','x'],['posY','y'],['sizeW','w'],['sizeH','h']];
