@@ -13,7 +13,6 @@ function render(){
   const info=document.createElement('div');info.className='card-info';const b=document.createElement('b');b.textContent=it.name;const sm=document.createElement('small');sm.textContent=it.url;info.append(b,sm);
   const actions=document.createElement('div');actions.className='card-actions';
   [['↑','Subir',()=>move(i,-1)],['↓','Bajar',()=>move(i,1)],['✎','Editar',()=>openEdit(i)],['×','Eliminar',()=>removeItem(i)]].forEach(([t,label,fn])=>{let x=document.createElement('button');x.className='icon-btn'+(t==='×'?' danger':'');x.textContent=t;x.title=label;x.onclick=fn;actions.append(x)});
-  const adjust=document.createElement('button');adjust.className='secondary adjust-btn';adjust.textContent='Ajustar';adjust.onclick=()=>selectOverlay(it.id);actions.append(adjust);
   el.append(toggle,info,actions);list.append(el);
  });
  $('fadeIn').value=data.fadeIn;$('fadeOut').value=data.fadeOut;$('inValue').textContent=(data.fadeIn/1000).toFixed(1)+' s';$('outValue').textContent=(data.fadeOut/1000).toFixed(1)+' s';
@@ -22,7 +21,7 @@ function render(){
  renderEditor();
 }
 function move(i,d){let j=i+d;if(j<0||j>=data.items.length)return;[data.items[i],data.items[j]]=[data.items[j],data.items[i]];save()}
-function removeItem(i){if(confirm('¿Eliminar "'+data.items[i].name+'"?')){data.items.splice(i,1);save()}}
+function removeItem(i){if(confirm('¿Eliminar "'+data.items[i].name+'"?')){const removed=data.items[i];data.items.splice(i,1);if(selectedId===removed.id)selectedId=null;save()}}
 function openEdit(i=null){editing=i;$('dialogTitle').textContent=i===null?'Agregar overlay':'Editar overlay';$('nameInput').value=i===null?'':data.items[i].name;$('urlInput').value=i===null?'':data.items[i].url;$('editDialog').showModal()}
 $('addBtn').onclick=()=>openEdit();
 $('overlayForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();let name=$('nameInput').value.trim(),url=$('urlInput').value.trim();if(!name||!safeUrl(url)){toast('Ingresa un nombre y una URL http(s) válida.');return}if(editing===null)data.items.push({id:crypto.randomUUID?.()||String(Date.now()),name,url,enabled:false,x:0,y:0,w:100,h:100});else Object.assign(data.items[editing],{name,url});$('editDialog').close();save();toast('Overlay guardado')});
@@ -33,12 +32,17 @@ window.addEventListener('storage',e=>{if(e.key===KEY){data=load();render()}});
 render();
 function selectOverlay(id){selectedId=id;renderEditor();document.getElementById('editorCanvas').scrollIntoView({behavior:'smooth',block:'center'})}
 function renderEditor(){
- const canvas=$('editorCanvas'),it=data.items.find(x=>x.id===selectedId);
- if(!canvas)return;
+ const canvas=$('editorCanvas'),picker=$('overlaySelect');
+ if(!canvas||!picker)return;
+ picker.innerHTML='<option value="">Selecciona un overlay</option>';
+ data.items.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.name;picker.append(option)});
+ picker.value=data.items.some(item=>item.id===selectedId)?selectedId:'';
+ const it=data.items.find(x=>x.id===selectedId);
+ picker.onchange=()=>{selectedId=picker.value||null;renderEditor()};
  canvas.innerHTML='';
- if(!it){canvas.innerHTML='<div class="canvas-empty">Selecciona “Ajustar” en uno de tus overlays para comenzar.</div>';$('editorSelection').textContent='Ningún overlay seleccionado';return}
+ if(!it){canvas.innerHTML='<div class="canvas-empty">Selecciona un overlay en el menú para modificarlo.</div>';return}
  const geom=()=>({x:Number(it.x??0),y:Number(it.y??0),w:Number(it.w??100),h:Number(it.h??100)});
- const g=geom();$('editorSelection').textContent=it.name;
+ const g=geom();
  const frame=document.createElement('div');frame.className='editor-frame';frame.style.left=g.x+'%';frame.style.top=g.y+'%';frame.style.width=g.w+'%';frame.style.height=g.h+'%';
  const preview=document.createElement('iframe');preview.src=it.url;preview.title=it.name;preview.tabIndex=-1;preview.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');frame.append(preview);
  const label=document.createElement('span');label.className='frame-label';label.textContent=it.name;frame.append(label);
