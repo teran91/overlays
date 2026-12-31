@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overlays Live · Panel</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">OL</span><div><strong>Overlays Live</strong><small>Panel de control</small></div></div>
+  <a class="output-link" href="overlay.html" target="_blank">Abrir salida OBS ↗</a>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div><p class="eyebrow">CENTRO DE CONTROL</p><h1>Una pantalla.<br><em>Todos tus overlays.</em></h1>
+    <p class="sub">Agrupa páginas externas en una sola salida para OBS. Controla qué aparece, el orden de las capas y las transiciones.</p></div>
+    <div class="hero-card"><span class="pulse"></span><div><b id="activeCount">0 activos</b><small>Overlays en pantalla</small></div></div>
+  </section>
+
+  <section class="toolbar">
+    <div><h2>Tus overlays</h2><p>Agrega las direcciones web que quieras combinar.</p></div>
+    <button class="primary" id="addBtn">＋ Agregar URL</button>
+  </section>
+  <section id="overlayList" class="overlay-list"></section>
+  <section class="settings panel">
+    <div><h2>Transiciones</h2><p>Duración aplicada al activar y retirar overlays.</p></div>
+    <div class="timings">
+      <label>Entrada <output id="inValue">0,8 s</output><input id="fadeIn" type="range" min="0" max="3000" step="100" value="800"></label>
+      <label>Salida <output id="outValue">0,8 s</output><input id="fadeOut" type="range" min="0" max="3000" step="100" value="800"></label>
+    </div>
+  </section>
+  <section class="share panel">
+    <div><p class="eyebrow">SALIDA UNIFICADA</p><h2>Tu URL para OBS</h2><p>Agrega esta dirección como una fuente de navegador en OBS. Configura el tamaño según tu escena (por ejemplo, 1920 × 1080).</p></div>
+    <div class="url-row"><input id="outputUrl" readonly><button id="copyBtn" class="secondary">Copiar URL</button><a class="secondary" href="overlay.html" target="_blank">Previsualizar</a></div>
+  </section>
+  <p class="footnote">Los cambios se guardan en este navegador. Para controlar la salida desde otro dispositivo, ambos deben compartir un servicio de sincronización; esa función se puede incorporar en una siguiente etapa.</p>
+</main>
+
+<dialog id="editDialog">
+<form method="dialog" id="overlayForm">
+  <div class="dialog-head"><div><p class="eyebrow">NUEVA FUENTE</p><h2 id="dialogTitle">Agregar overlay</h2></div><button class="icon-btn" value="cancel" aria-label="Cerrar">×</button></div>
+  <label>Nombre<input id="nameInput" maxlength="60" placeholder="Ej. Marcador deportivo" required></label>
+  <label>URL de la página<input id="urlInput" type="url" placeholder="https://..." required></label>
+  <p class="hint">Usa una dirección completa que comience con https://. Algunas páginas bloquean su inserción en otras webs (iframe).</p>
+  <div class="dialog-actions"><button class="secondary" value="cancel">Cancelar</button><button class="primary" id="saveBtn" value="default">Guardar overlay</button></div>
+</form>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>

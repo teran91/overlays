@@ -1,0 +1,17 @@
+const KEY='overlays-live-v1',stage=document.getElementById('stage'),empty=document.getElementById('empty');let current=new Map(),settings={fadeIn:800,fadeOut:800};
+function read(){try{return JSON.parse(localStorage.getItem(KEY))||{items:[]}}catch{return{items:[]}}}
+function sync(){
+ const data=read();settings={fadeIn:Number(data.fadeIn??800),fadeOut:Number(data.fadeOut??800)};
+ const wanted=(data.items||[]).filter(x=>x.enabled);
+ wanted.forEach((item,index)=>{
+  let frame=current.get(item.id);
+  if(!frame){frame=document.createElement('iframe');frame.className='layer';frame.src=item.url;frame.title=item.name||'Overlay';frame.allow='autoplay; fullscreen';frame.style.zIndex=String(index+1);frame.style.setProperty('--fade-in',settings.fadeIn+'ms');frame.style.setProperty('--fade-out',settings.fadeOut+'ms');stage.append(frame);current.set(item.id,frame);requestAnimationFrame(()=>requestAnimationFrame(()=>frame.classList.add('visible')))}
+  else{frame.style.zIndex=String(index+1);frame.style.setProperty('--fade-in',settings.fadeIn+'ms');frame.style.setProperty('--fade-out',settings.fadeOut+'ms');if(!frame.classList.contains('visible')&&!frame.classList.contains('leaving'))requestAnimationFrame(()=>frame.classList.add('visible'))}
+ });
+ for(const [id,frame] of current){if(!wanted.some(x=>x.id===id)&&!frame.classList.contains('leaving')){frame.classList.remove('visible');frame.classList.add('leaving');setTimeout(()=>{if(current.get(id)===frame){frame.remove();current.delete(id);updateEmpty()}},settings.fadeOut+50)}}
+ updateEmpty();
+}
+function updateEmpty(){empty.classList.toggle('show',current.size===0)}
+window.addEventListener('storage',e=>{if(e.key===KEY)sync()});
+window.addEventListener('message',()=>sync());
+sync();setInterval(sync,1000);
