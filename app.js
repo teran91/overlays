@@ -1,4 +1,4 @@
-const KEY='overlays-live-v1';let data=load(),editing=null;
+const KEY='overlays-live-v1';let data=load(),editing=null,selectedId=null;
 const $=id=>document.getElementById(id);
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{items:[],fadeIn:800,fadeOut:800}}catch{return{items:[],fadeIn:800,fadeOut:800}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render();$('activeCount').textContent=data.items.filter(x=>x.enabled).length+' activos';}
@@ -13,19 +13,47 @@ function render(){
   const info=document.createElement('div');info.className='card-info';const b=document.createElement('b');b.textContent=it.name;const sm=document.createElement('small');sm.textContent=it.url;info.append(b,sm);
   const actions=document.createElement('div');actions.className='card-actions';
   [['↑','Subir',()=>move(i,-1)],['↓','Bajar',()=>move(i,1)],['✎','Editar',()=>openEdit(i)],['×','Eliminar',()=>removeItem(i)]].forEach(([t,label,fn])=>{let x=document.createElement('button');x.className='icon-btn'+(t==='×'?' danger':'');x.textContent=t;x.title=label;x.onclick=fn;actions.append(x)});
+  const adjust=document.createElement('button');adjust.className='secondary adjust-btn';adjust.textContent='Ajustar';adjust.onclick=()=>selectOverlay(it.id);actions.append(adjust);
   el.append(toggle,info,actions);list.append(el);
  });
  $('fadeIn').value=data.fadeIn;$('fadeOut').value=data.fadeOut;$('inValue').textContent=(data.fadeIn/1000).toFixed(1)+' s';$('outValue').textContent=(data.fadeOut/1000).toFixed(1)+' s';
  $('outputUrl').value=new URL('overlay.html',location.href).href;
  $('activeCount').textContent=data.items.filter(x=>x.enabled).length+' activos';
+ renderEditor();
 }
 function move(i,d){let j=i+d;if(j<0||j>=data.items.length)return;[data.items[i],data.items[j]]=[data.items[j],data.items[i]];save()}
 function removeItem(i){if(confirm('¿Eliminar "'+data.items[i].name+'"?')){data.items.splice(i,1);save()}}
 function openEdit(i=null){editing=i;$('dialogTitle').textContent=i===null?'Agregar overlay':'Editar overlay';$('nameInput').value=i===null?'':data.items[i].name;$('urlInput').value=i===null?'':data.items[i].url;$('editDialog').showModal()}
 $('addBtn').onclick=()=>openEdit();
-$('overlayForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();let name=$('nameInput').value.trim(),url=$('urlInput').value.trim();if(!name||!safeUrl(url)){toast('Ingresa un nombre y una URL http(s) válida.');return}if(editing===null)data.items.push({id:crypto.randomUUID?.()||String(Date.now()),name,url,enabled:false});else Object.assign(data.items[editing],{name,url});$('editDialog').close();save();toast('Overlay guardado')});
+$('overlayForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();let name=$('nameInput').value.trim(),url=$('urlInput').value.trim();if(!name||!safeUrl(url)){toast('Ingresa un nombre y una URL http(s) válida.');return}if(editing===null)data.items.push({id:crypto.randomUUID?.()||String(Date.now()),name,url,enabled:false,x:0,y:0,w:100,h:100});else Object.assign(data.items[editing],{name,url});$('editDialog').close();save();toast('Overlay guardado')});
 $('fadeIn').oninput=e=>{data.fadeIn=+e.target.value;$('inValue').textContent=(data.fadeIn/1000).toFixed(1)+' s';localStorage.setItem(KEY,JSON.stringify(data))};
 $('fadeOut').oninput=e=>{data.fadeOut=+e.target.value;$('outValue').textContent=(data.fadeOut/1000).toFixed(1)+' s';localStorage.setItem(KEY,JSON.stringify(data))};
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('outputUrl').value);toast('URL copiada')}catch{$('outputUrl').select();document.execCommand('copy');toast('URL copiada')}};
 window.addEventListener('storage',e=>{if(e.key===KEY){data=load();render()}});
 render();
+function selectOverlay(id){selectedId=id;renderEditor();document.getElementById('editorCanvas').scrollIntoView({behavior:'smooth',block:'center'})}
+function renderEditor(){
+ const canvas=$('editorCanvas'),it=data.items.find(x=>x.id===selectedId);
+ if(!canvas)return;
+ canvas.innerHTML='';
+ if(!it){canvas.innerHTML='<div class="canvas-empty">Selecciona “Ajustar” en uno de tus overlays para comenzar.</div>';$('editorSelection').textContent='Ningún overlay seleccionado';return}
+ const geom=()=>({x:Number(it.x??0),y:Number(it.y??0),w:Number(it.w??100),h:Number(it.h??100)});
+ const g=geom();$('editorSelection').textContent=it.name;
+ const frame=document.createElement('div');frame.className='editor-frame';frame.style.left=g.x+'%';frame.style.top=g.y+'%';frame.style.width=g.w+'%';frame.style.height=g.h+'%';
+ const preview=document.createElement('iframe');preview.src=it.url;preview.title=it.name;preview.tabIndex=-1;preview.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');frame.append(preview);
+ const label=document.createElement('span');label.className='frame-label';label.textContent=it.name;frame.append(label);
+ const handle=document.createElement('button');handle.type='button';handle.className='resize-handle';handle.setAttribute('aria-label','Cambiar tamaño');frame.append(handle);canvas.append(frame);
+ const fields=[['posX','x'],['posY','y'],['sizeW','w'],['sizeH','h']];
+ fields.forEach(([id,key])=>{$(id).value=geom()[key];$(id).onchange=e=>{const min=(key==='w'||key==='h')?1:0;it[key]=Math.max(min,Math.min(100,Number(e.target.value)||min));save()}});
+ $('resetGeometry').onclick=()=>{Object.assign(it,{x:0,y:0,w:100,h:100});save()};
+ let drag=null;
+ function begin(e,mode){if(e.button!==0)return;e.preventDefault();const r=canvas.getBoundingClientRect();drag={mode,sx:e.clientX,sy:e.clientY,cw:r.width,ch:r.height,start:geom()};window.addEventListener('pointermove',moving);window.addEventListener('pointerup',ending,{once:true})}
+ function moving(e){if(!drag)return;const dx=(e.clientX-drag.sx)/drag.cw*100,dy=(e.clientY-drag.sy)/drag.ch*100,a=drag.start;
+  if(drag.mode==='move'){it.x=Math.max(0,Math.min(100-a.w,a.x+dx));it.y=Math.max(0,Math.min(100-a.h,a.y+dy))}
+  else{it.w=Math.max(1,Math.min(100-a.x,a.w+dx));it.h=Math.max(1,Math.min(100-a.y,a.h+dy))}
+  frame.style.left=it.x+'%';frame.style.top=it.y+'%';frame.style.width=it.w+'%';frame.style.height=it.h+'%';
+  $('posX').value=it.x.toFixed(1);$('posY').value=it.y.toFixed(1);$('sizeW').value=it.w.toFixed(1);$('sizeH').value=it.h.toFixed(1);
+ }
+ function ending(){if(!drag)return;drag=null;window.removeEventListener('pointermove',moving);['x','y','w','h'].forEach(k=>it[k]=Math.round(Number(it[k])*10)/10);localStorage.setItem(KEY,JSON.stringify(data))}
+ frame.addEventListener('pointerdown',e=>{if(e.target!==handle)begin(e,'move')});handle.addEventListener('pointerdown',e=>begin(e,'resize'));
+}
