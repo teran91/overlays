@@ -19,7 +19,7 @@
 
   <section class="toolbar">
     <div><h2>Tus overlays</h2><p>Agrega las direcciones web que quieras combinar.</p></div>
-    <div class="toolbar-actions"><button class="secondary" id="addClockBtn" type="button">＋ Agregar reloj</button><button class="secondary" id="addImageBtn" type="button">＋ Agregar imagen</button><button class="primary" id="addBtn">＋ Agregar URL</button></div>
+    <div class="toolbar-actions"><button class="secondary" id="addClockBtn" type="button">＋ Agregar reloj</button><button class="secondary" id="addImageBtn" type="button">＋ Agregar imagen</button><button class="secondary" id="addLowerThirdBtn" type="button">＋ Agregar Lower Third</button><button class="primary" id="addBtn">＋ Agregar URL</button></div>
   </section>
   <section id="overlayList" class="overlay-list"></section>
 
@@ -70,6 +70,16 @@
   <label>URL directa de la imagen<input id="imageUrl" type="url" placeholder="https://..." required></label>
   <p class="hint">Pega un enlace directo a una imagen alojada en Internet. Se admiten PNG, JPG, WebP y GIF.</p>
   <div class="dialog-actions"><button class="secondary" value="cancel">Cancelar</button><button class="primary" id="saveImageBtn" value="default">Guardar imagen</button></div>
+</form>
+</dialog>
+<dialog id="lowerThirdDialog">
+<form method="dialog" id="lowerThirdForm">
+  <div class="dialog-head"><div><p class="eyebrow">GRÁFICA DE TRANSMISIÓN</p><h2 id="lowerThirdDialogTitle">Agregar Lower Third</h2></div><button class="icon-btn" value="cancel" aria-label="Cerrar">×</button></div>
+  <label>Nombre principal<input id="lowerThirdName" maxlength="60" placeholder="Ej. Brayan Terán" required></label>
+  <label>Cargo o descripción<input id="lowerThirdSubtitle" maxlength="90" placeholder="Ej. Locutor · Radio Proyección"></label>
+  <label>URL del logo (opcional)<input id="lowerThirdLogo" type="url" placeholder="https://..."></label>
+  <p class="hint">El logo debe ser una imagen externa con enlace directo. El diseño usa una franja principal y otra secundaria.</p>
+  <div class="dialog-actions"><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="default">Guardar Lower Third</button></div>
 </form>
 </dialog>
 <div id="toast" role="status"></div>
