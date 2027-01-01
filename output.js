@@ -5,7 +5,7 @@ function read(){try{return JSON.parse(localStorage.getItem(KEY))||{items:[]}}cat
 function sync(remoteData){
  const data=remoteData||read();latestData=data;settings={fadeIn:Number(data.fadeIn??800),fadeOut:Number(data.fadeOut??800)};
  const now=new Date(),minute=now.getHours()*60+now.getMinutes(),scheduled=new Set(),activeScheduled=new Set();
- (data.scheduleGroups||[]).filter(g=>g.enabled!==false).forEach(g=>{const [sh,sm]=g.start.split(':').map(Number),[eh,em]=g.end.split(':').map(Number),start=sh*60+sm,end=eh*60+em,active=start<end?(minute>=start&&minute<end):(minute>=start||minute<end);(g.itemIds||[]).forEach(id=>{scheduled.add(id);if(active)activeScheduled.add(id)})});
+ (data.scheduleGroups||[]).filter(g=>g.enabled!==false).forEach(g=>{const [sh,sm]=g.start.split(':').map(Number),[eh,em]=g.end.split(':').map(Number),start=sh*60+sm,end=eh*60+em,days=g.days||[0,1,2,3,4,5,6],day=now.getDay(),previousDay=(day+6)%7,active=start<end?(days.includes(day)&&minute>=start&&minute<end):(minute>=start?days.includes(day):minute<end&&days.includes(previousDay));(g.itemIds||[]).forEach(id=>{scheduled.add(id);if(active)activeScheduled.add(id)})});
  const wanted=(data.items||[]).filter(x=>scheduled.has(x.id)?activeScheduled.has(x.id):x.enabled);
  wanted.forEach((item,index)=>{
   let frame=current.get(item.id);
@@ -16,7 +16,7 @@ function sync(remoteData){
  updateEmpty();
 }
 function updateEmpty(){empty.classList.toggle('show',current.size===0)}
-function scheduleSignature(data){const now=new Date(),minute=now.getHours()*60+now.getMinutes();return (data.scheduleGroups||[]).filter(g=>g.enabled!==false).map(g=>{const [sh,sm]=g.start.split(':').map(Number),[eh,em]=g.end.split(':').map(Number),start=sh*60+sm,end=eh*60+em;return g.id+':'+(start<end?(minute>=start&&minute<end):(minute>=start||minute<end)?'1':'0')}).join('|')}
+function scheduleSignature(data){const now=new Date(),minute=now.getHours()*60+now.getMinutes();return (data.scheduleGroups||[]).filter(g=>g.enabled!==false).map(g=>{const [sh,sm]=g.start.split(':').map(Number),[eh,em]=g.end.split(':').map(Number),start=sh*60+sm,end=eh*60+em,days=g.days||[0,1,2,3,4,5,6],day=now.getDay(),previousDay=(day+6)%7,active=start<end?(days.includes(day)&&minute>=start&&minute<end):(minute>=start?days.includes(day):minute<end&&days.includes(previousDay));return g.id+':'+(active?'1':'0')}).join('|')}
 setInterval(()=>{if(!latestData)return;const next=scheduleSignature(latestData);if(next!==scheduleClock){scheduleClock=next;sync(latestData)}},1000);
 window.addEventListener('storage',e=>{if(e.key===KEY)sync()});
 sync();
