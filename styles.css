@@ -23,3 +23,19 @@
 .editor-frame-lowerthird .lowerthird-copy{padding:3px 8px;border-left-width:3px}
 .editor-frame-lowerthird .lowerthird-copy strong{font-size:clamp(8px,5cqw,28px)}
 .editor-frame-lowerthird .lowerthird-copy span{font-size:clamp(7px,2.5cqw,15px);margin-top:2px;padding:2px 5px}
+
+/* Opciones de personalización del Lower Third */
+.lowerthird-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.lowerthird-fields label{display:grid;gap:6px;font-size:12px;color:#cbd5ed}
+.lowerthird-fields input[type=color]{height:42px;padding:4px;cursor:pointer}
+.lowerthird-fields input[type=number],#lowerThirdForm select{width:100%;background:#0b1222;border:1px solid #34415f;color:#eaf0ff;border-radius:9px;padding:11px;font:12px 'DM Sans'}
+#lowerThirdForm>label{display:grid;gap:7px;margin:13px 0;font-size:12px;color:#cbd5ed}
+#lowerThirdForm>label input,#lowerThirdForm>label select{width:100%;background:#0b1222;border:1px solid #34415f;color:#eaf0ff;border-radius:9px;padding:11px;font:12px 'DM Sans'}
+.lowerthird-save-actions{flex-wrap:wrap}
+#lowerThirdDialog{max-height:90vh;overflow-y:auto}
+.lowerthird-graphic{border-radius:var(--lt-radius,0px);overflow:hidden}
+.lowerthird-graphic>img{width:var(--lt-logo-width,18%);max-width:40%;background:var(--lt-primary-bg,#17243b);border-radius:var(--lt-radius,0px) 0 0 var(--lt-radius,0px)}
+.lowerthird-copy{background:var(--lt-primary-bg,#17243b);color:var(--lt-primary-text,#fff);border-left-color:var(--lt-accent,#e23d45);border-radius:0 var(--lt-radius,0px) var(--lt-radius,0px) 0;text-align:var(--lt-align,left)}
+.lowerthird-copy strong{font-family:var(--lt-font,'Montserrat',sans-serif);font-size:clamp(10px,var(--lt-title-size,42px),5cqw);text-align:var(--lt-align,left)}
+.lowerthird-copy span{background:var(--lt-secondary-bg,#e23d45);color:var(--lt-secondary-text,#fff);font-family:var(--lt-font,'Montserrat',sans-serif);font-size:clamp(8px,var(--lt-subtitle-size,22px),2.8cqw);text-align:var(--lt-align,left);border-radius:calc(var(--lt-radius,0px)*.5)}
+@media(max-width:700px){.lowerthird-fields{grid-template-columns:1fr 1fr}}
