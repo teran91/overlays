@@ -104,3 +104,11 @@
 @keyframes lt-bg-gradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 @keyframes lt-bg-particles{from{background-position:0 0,0 0,0 0,0 0,0 0}to{background-position:130px -90px,-170px 110px,110px -80px,-150px 100px,0 0}}
 @media(prefers-reduced-motion:reduce){.lt-bg-shine .lowerthird-copy::before,.lt-bg-lines .lowerthird-copy::before,.lt-bg-gradient .lowerthird-copy::before,.lt-bg-particles .lowerthird-copy::before{animation:none!important}}
+
+/* Tipografía avanzada, texto adicional y efectos */
+.lowerthird-copy strong{font-family:var(--lt-title-font,var(--lt-font,'Montserrat',sans-serif))}
+.lowerthird-copy span{font-family:var(--lt-subtitle-font,var(--lt-font,'Montserrat',sans-serif))}
+.lowerthird-copy .lowerthird-extra{display:block;margin-top:3px;color:var(--lt-extra-color,#fff);font-family:var(--lt-extra-font,var(--lt-font,'Montserrat',sans-serif));font-size:clamp(8px,var(--lt-extra-size,16px),2.2cqw);font-style:normal;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-text-shadow .lowerthird-copy strong,.lt-text-shadow .lowerthird-copy span,.lt-text-shadow .lowerthird-copy .lowerthird-extra{text-shadow:0 2px var(--lt-shadow-blur,4px) var(--lt-shadow-color,#000)}
+.lt-text-3d .lowerthird-copy strong,.lt-text-3d .lowerthird-copy span,.lt-text-3d .lowerthird-copy .lowerthird-extra{text-shadow:1px 1px 0 var(--lt-shadow-color,#000),2px 2px 0 var(--lt-shadow-color,#000),3px 3px 0 var(--lt-shadow-color,#000),calc(var(--lt-3d-depth,4px)) calc(var(--lt-3d-depth,4px)) 5px #0009}
+.lt-text-outline .lowerthird-copy strong,.lt-text-outline .lowerthird-copy span,.lt-text-outline .lowerthird-copy .lowerthird-extra{-webkit-text-stroke:1px var(--lt-shadow-color,#000);paint-order:stroke fill;text-shadow:0 1px 2px #0008}
