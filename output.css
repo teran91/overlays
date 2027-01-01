@@ -21,3 +21,39 @@
 .lowerthird-copy{background:var(--lt-primary-bg,#17243b);color:var(--lt-primary-text,#fff);border-left-color:var(--lt-accent,#e23d45);border-radius:0 var(--lt-radius,0px) var(--lt-radius,0px) 0;text-align:var(--lt-align,left)}
 .lowerthird-copy strong{font-family:var(--lt-font,'Montserrat',sans-serif);font-size:clamp(10px,var(--lt-title-size,42px),5cqw);text-align:var(--lt-align,left)}
 .lowerthird-copy span{background:var(--lt-secondary-bg,#e23d45);color:var(--lt-secondary-text,#fff);font-family:var(--lt-font,'Montserrat',sans-serif);font-size:clamp(8px,var(--lt-subtitle-size,22px),2.8cqw);text-align:var(--lt-align,left);border-radius:calc(var(--lt-radius,0px)*.5)}
+
+
+/* Diseños profesionales del Lower Third */
+.lowerthird-graphic.lt-layout-split{gap:7px;overflow:visible;background:transparent}
+.lowerthird-graphic.lt-layout-split .lowerthird-copy{border-left:0;border-bottom:4px solid var(--lt-accent);border-radius:var(--lt-radius);box-shadow:0 3px 10px #0003}
+.lowerthird-graphic.lt-layout-split>img{border-radius:var(--lt-radius);box-shadow:0 3px 10px #0003}
+.lowerthird-graphic.lt-layout-ticker{border-radius:0;clip-path:polygon(0 0,100% 0,100% 88%,98% 100%,0 100%)}
+.lowerthird-graphic.lt-layout-ticker .lowerthird-copy{border-left:9px solid var(--lt-accent);border-radius:0;padding-left:18px}
+.lowerthird-graphic.lt-layout-ticker .lowerthird-copy span{display:inline-block;width:max-content;max-width:100%;padding:3px 14px;border-radius:0 8px 0 0}
+.lowerthird-graphic.lt-layout-glass{background:transparent;backdrop-filter:blur(10px);border:1px solid #ffffff50;border-radius:var(--lt-radius);box-shadow:0 8px 28px #0005}
+.lowerthird-graphic.lt-layout-glass .lowerthird-copy{background:color-mix(in srgb,var(--lt-primary-bg) 82%,transparent);border-left:4px solid var(--lt-accent);backdrop-filter:blur(12px)}
+.lowerthird-graphic.lt-layout-stacked{display:grid;grid-template-columns:var(--lt-logo-width,18%) 1fr;grid-template-rows:1fr}
+.lowerthird-graphic.lt-layout-stacked .lowerthird-copy{position:relative;justify-content:center;border-left:0;border-top:5px solid var(--lt-accent);padding:5px 14px}
+.lowerthird-graphic.lt-layout-stacked>img{width:100%;max-width:none;object-fit:contain}
+.lowerthird-graphic.lt-layout-stacked .lowerthird-copy span{width:max-content;max-width:100%;padding:2px 10px}
+@keyframes lt-enter-left{from{opacity:0;transform:translateX(-65px)}to{opacity:1;transform:translateX(0)}}
+@keyframes lt-exit-left{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-65px)}}
+@keyframes lt-enter-up{from{opacity:0;transform:translateY(55px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lt-exit-down{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(55px)}}
+@keyframes lt-reveal{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes lt-hide{from{opacity:1;clip-path:inset(0 0 0 0)}to{opacity:0;clip-path:inset(0 100% 0 0)}}
+@keyframes lt-zoom-in{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
+@keyframes lt-zoom-out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.86)}}
+@keyframes lt-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes lt-fade-out{from{opacity:1}to{opacity:0}}
+.lt-anim-slide-left{animation:lt-enter-left .65s cubic-bezier(.2,.8,.2,1) both}
+.lt-anim-slide-up{animation:lt-enter-up .65s cubic-bezier(.2,.8,.2,1) both}
+.lt-anim-reveal{animation:lt-reveal .75s ease both}
+.lt-anim-zoom{animation:lt-zoom-in .55s ease-out both}
+.lt-anim-fade{animation:lt-fade-in .65s ease both}
+.layer-lowerthird.leaving .lt-anim-slide-left{animation:lt-exit-left .45s ease-in both}
+.layer-lowerthird.leaving .lt-anim-slide-up{animation:lt-exit-down .45s ease-in both}
+.layer-lowerthird.leaving .lt-anim-reveal{animation:lt-hide .45s ease-in both}
+.layer-lowerthird.leaving .lt-anim-zoom{animation:lt-zoom-out .4s ease-in both}
+.layer-lowerthird.leaving .lt-anim-fade{animation:lt-fade-out .4s ease-in both}
+@media(prefers-reduced-motion:reduce){.lt-anim-slide-left,.lt-anim-slide-up,.lt-anim-reveal,.lt-anim-zoom,.lt-anim-fade,.layer-lowerthird.leaving .lowerthird-graphic{animation:none!important}}
