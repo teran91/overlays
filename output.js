@@ -14,4 +14,7 @@ function sync(){
 function updateEmpty(){empty.classList.toggle('show',current.size===0)}
 window.addEventListener('storage',e=>{if(e.key===KEY)sync()});
 window.addEventListener('message',()=>sync());
-sync();setInterval(sync,1000);
+sync();
+const firebaseConfig={apiKey:"AIzaSyDRnoUhasBMbXtnnnLXGFlJIkRgceR04JI",authDomain:"overlays-6f06c.firebaseapp.com",databaseURL:"https://overlays-6f06c-default-rtdb.firebaseio.com",projectId:"overlays-6f06c",storageBucket:"overlays-6f06c.firebasestorage.app",messagingSenderId:"871671807954",appId:"1:871671807954:web:b34882e46a93666ed4120b"};
+firebase.initializeApp(firebaseConfig);
+firebase.database().ref('overlays').on('value',snapshot=>sync(snapshot.val()||{items:[]}));
