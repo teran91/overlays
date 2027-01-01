@@ -19,7 +19,7 @@
 
   <section class="toolbar">
     <div><h2>Tus overlays</h2><p>Agrega las direcciones web que quieras combinar.</p></div>
-    <div class="toolbar-actions"><button class="secondary" id="addClockBtn" type="button">＋ Agregar reloj</button><button class="primary" id="addBtn">＋ Agregar URL</button></div>
+    <div class="toolbar-actions"><button class="secondary" id="addClockBtn" type="button">＋ Agregar reloj</button><button class="secondary" id="addImageBtn" type="button">＋ Agregar imagen</button><button class="primary" id="addBtn">＋ Agregar URL</button></div>
   </section>
   <section id="overlayList" class="overlay-list"></section>
 
@@ -63,9 +63,21 @@
   <div class="dialog-actions"><button class="secondary" value="cancel">Cancelar</button><button class="primary" id="saveBtn" value="default">Guardar overlay</button></div>
 </form>
 </dialog>
+<dialog id="imageDialog">
+<form method="dialog" id="imageForm">
+  <div class="dialog-head"><div><p class="eyebrow">NUEVA FUENTE</p><h2 id="imageDialogTitle">Agregar imagen</h2></div><button class="icon-btn" value="cancel" aria-label="Cerrar">×</button></div>
+  <label>Nombre<input id="imageName" maxlength="60" placeholder="Ej. Logo de la radio" required></label>
+  <label>Origen de la imagen<select id="imageSource"><option value="upload">Subir desde el computador</option><option value="url">Usar URL externa</option></select></label>
+  <div id="imageUploadFields"><label>Archivo de imagen<input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><p class="hint">Formatos PNG, JPG, WebP o GIF. Tamaño máximo: 10 MB.</p></div>
+  <div id="imageUrlFields" hidden><label>URL directa de la imagen<input id="imageUrl" type="url" placeholder="https://..."></label></div>
+  <p class="hint" id="imageHint">Las imágenes subidas se guardarán en Firebase Storage y estarán disponibles en OBS.</p>
+  <div class="dialog-actions"><button class="secondary" value="cancel">Cancelar</button><button class="primary" id="saveImageBtn" value="default">Guardar imagen</button></div>
+</form>
+</dialog>
 <div id="toast" role="status"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="app.js"></script>
 </body></html>
