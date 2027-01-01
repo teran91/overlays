@@ -12,7 +12,10 @@ function render(){
  renderSchedules();
  const list=$('overlayList');list.innerHTML='';
  if(!data.items.length){list.innerHTML='<div class="empty-state">Todavía no tienes overlays.<br>Selecciona <b>Agregar URL</b> para incorporar tu primera fuente.</div>'}
- data.items.forEach((it,i)=>{
+ const scheduledIds=new Set((data.scheduleGroups||[]).flatMap(g=>g.itemIds||[]));
+  const visibleItems=data.items.map((it,i)=>({it,i})).filter(({it})=>it.type!=='lowerthird'||!scheduledIds.has(it.id));
+  if(!visibleItems.length){list.innerHTML='<div class="empty-state">No hay overlays manuales disponibles. Los Lower Thirds programados se administran desde Programación de Lower Thirds.</div>'}
+  visibleItems.forEach(({it,i})=>{
   const el=document.createElement('article');el.className='overlay-card';
   const toggle=document.createElement('button');toggle.className='toggle '+(it.enabled?'on':'');toggle.setAttribute('aria-label',it.enabled?'Desactivar '+it.name:'Activar '+it.name);toggle.onclick=()=>{it.enabled=!it.enabled;save()};
   const info=document.createElement('div');info.className='card-info';const b=document.createElement('b');b.textContent=it.name;const sm=document.createElement('small');sm.textContent=it.type==='clock'?'Reloj local · HH:MM:SS':it.type==='image'?'Imagen externa · '+it.url:it.type==='lowerthird'?'Lower Third · '+(it.subtitle||'Sin descripción'):it.url;info.append(b,sm);
