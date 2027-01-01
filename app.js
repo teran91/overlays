@@ -59,7 +59,7 @@ function renderEditor(){
  if(!it){canvas.innerHTML='<div class="canvas-empty">Selecciona un overlay en el menú para modificarlo.</div>';return}
  const geom=()=>({x:Number(it.x??0),y:Number(it.y??0),w:Number(it.w??100),h:Number(it.h??100)});
  const g=geom();
- const frame=document.createElement('div');frame.className='editor-frame';frame.style.left=g.x+'%';frame.style.top=g.y+'%';frame.style.width=g.w+'%';frame.style.height=g.h+'%';
+ const frame=document.createElement('div');frame.className='editor-frame'+(it.type==='clock'?' editor-frame-clock':'');if(it.type==='clock')frame.style.containerType='size';frame.style.left=g.x+'%';frame.style.top=g.y+'%';frame.style.width=g.w+'%';frame.style.height=g.h+'%';
  if(it.type==='clock'){const clock=document.createElement('div');clock.className='editor-clock-preview';const update=()=>{clock.textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date())};update();editorClockTimer=setInterval(update,250);frame.append(clock)}else{const preview=document.createElement('iframe');preview.src=it.url;preview.title=it.name;preview.tabIndex=-1;preview.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');frame.append(preview)}
  const label=document.createElement('span');label.className='frame-label';label.textContent=it.name;frame.append(label);
  const handle=document.createElement('button');handle.type='button';handle.className='resize-handle';handle.setAttribute('aria-label','Cambiar tamaño');frame.append(handle);canvas.append(frame);
