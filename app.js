@@ -36,7 +36,7 @@ $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('output
 window.addEventListener('storage',e=>{if(e.key===KEY){data=load();render()}});
 render();
 const loginForm=$('loginForm'),loginError=$('loginError');
-loginForm.addEventListener('submit',async e=>{e.preventDefault();loginError.textContent='';try{await auth.signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPassword').value)}catch(err){loginError.textContent='No se pudo iniciar sesión. Revisa el correo y la contraseña.'}});
+loginForm.addEventListener('submit',async e=>{e.preventDefault();loginError.textContent='';try{await auth.signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPassword').value)}catch(err){console.error('Error de inicio de sesión:',err);loginError.textContent='Error: '+(err.code||'desconocido')+' — '+(err.message||'No se pudo iniciar sesión.')}});
 $('logoutBtn').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(async user=>{
  if(!user){$('loginPanel').hidden=false;$('appContent').hidden=true;$('logoutBtn').hidden=true;firebaseReady=false;if(remoteListener)db.ref('overlays').off('value',remoteListener);return}
