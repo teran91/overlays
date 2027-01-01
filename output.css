@@ -2,4 +2,4 @@
 /* Geometría individual por overlay; posiciones en porcentaje del lienzo */
 .layer{inset:auto;max-width:none;max-height:none}
 
-.layer-clock{display:flex;align-items:center;justify-content:center;background:transparent;color:#fff;font-family:Arial,sans-serif;font-size:min(20cqw,70cqh,72px);font-weight:700;line-height:1;text-align:center;text-shadow:0 2px 8px #000,0 0 3px #000;white-space:nowrap;overflow:hidden}
+.layer-clock{display:flex;align-items:center;justify-content:center;background:transparent;color:#fff;font-family:Arial,sans-serif;font-weight:700;line-height:1;text-align:center;text-shadow:0 2px 8px #000,0 0 3px #000;white-space:nowrap;overflow:hidden}.layer-clock span{font-size:min(20cqw,70cqh,72px)}
