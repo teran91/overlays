@@ -22,6 +22,8 @@
     <div class="toolbar-actions"><button class="secondary" id="addClockBtn" type="button">＋ Agregar reloj</button><button class="secondary" id="addImageBtn" type="button">＋ Agregar imagen</button><button class="secondary" id="addLowerThirdBtn" type="button">＋ Agregar Lower Third</button><button class="primary" id="addBtn">＋ Agregar URL</button></div>
   </section>
   <section id="overlayList" class="overlay-list"></section>
+  <section class="panel schedule-panel"><div class="editor-heading"><div><p class="eyebrow">AUTOMATIZACIÓN</p><h2>Programación de Lower Thirds</h2><p>Organiza tus gráficas existentes en grupos y define cuándo deben aparecer automáticamente.</p></div><button class="primary" id="addScheduleBtn" type="button">＋ Crear programación</button></div><div id="scheduleList" class="schedule-list"></div></section>
+
 
   <section class="editor panel">
     <div class="editor-heading">
@@ -113,7 +115,7 @@
   <div class="dialog-actions lowerthird-save-actions"><button class="secondary" id="saveLowerThirdPreset" type="button">Guardar diseño</button><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="default">Guardar Lower Third</button></div>
 </form>
 </dialog>
-<div id="toast" role="status"></div>
+<dialog id="scheduleDialog"><form method="dialog" id="scheduleForm"><div class="dialog-head"><div><p class="eyebrow">AUTOMATIZACIÓN</p><h2 id="scheduleDialogTitle">Crear programación</h2></div><button class="icon-btn" value="cancel" aria-label="Cerrar">×</button></div><label>Nombre del grupo<input id="scheduleName" maxlength="60" placeholder="Ej. Un Día Más" required></label><div class="lowerthird-fields"><label>Hora de inicio<input id="scheduleStart" type="time" value="08:00" required></label><label>Hora de término<input id="scheduleEnd" type="time" value="10:00" required></label></div><p class="hint">Se repite todos los días. Si el término es anterior al inicio, continuará hasta el día siguiente.</p><strong>Lower Thirds incluidos</strong><div id="scheduleItems" class="schedule-items"></div><div class="dialog-actions"><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="default">Guardar programación</button></div></form></dialog><div id="toast" role="status"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
