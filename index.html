@@ -78,8 +78,6 @@
   <label>Nombre principal<input id="lowerThirdName" maxlength="60" placeholder="Ej. Brayan Terán" required></label>
   <label>Cargo o descripción<input id="lowerThirdSubtitle" maxlength="90" placeholder="Ej. Locutor · Radio Proyección"></label>
   <label>Diseño predeterminado<select id="lowerThirdPreset"><option value="informativo">Informativo</option><option value="elegante">Elegante</option><option value="streaming">Streaming</option><option value="minimalista">Minimalista</option></select></label>
-  <label>Nombre principal<input id="lowerThirdName" maxlength="60" placeholder="Ej. Brayan Terán" required></label>
-  <label>Cargo o descripción<input id="lowerThirdSubtitle" maxlength="90" placeholder="Ej. Locutor · Radio Proyección"></label>
   <label>URL del logo (opcional)<input id="lowerThirdLogo" type="url" placeholder="https://..."></label>
   <div class="lowerthird-fields">
     <label>Tipografía<select id="lowerThirdFont"><option value="Bebas Neue">Bebas Neue</option><option value="Montserrat">Montserrat</option><option value="Roboto">Roboto</option><option value="Oswald">Oswald</option><option value="Poppins">Poppins</option><option value="Space Grotesk">Space Grotesk</option><option value="Arial">Arial</option></select></label>
@@ -94,6 +92,10 @@
     <label>Redondeo (px)<input id="lowerThirdRadius" type="number" min="0" max="40" value="0"></label>
     <label>Ancho del logo (%)<input id="lowerThirdLogoWidth" type="number" min="5" max="40" value="18"></label>
   </div>
+  <section class="lowerthird-preview-panel">
+    <div class="lowerthird-preview-heading"><strong>Vista previa en vivo</strong><span>Así se verá tu gráfica en pantalla</span></div>
+    <div class="lowerthird-preview-stage"><div id="lowerThirdLivePreview" class="lowerthird-live-preview"></div></div>
+  </section>
   <div class="dialog-actions lowerthird-save-actions"><button class="secondary" id="saveLowerThirdPreset" type="button">Guardar diseño</button><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="default">Guardar Lower Third</button></div>
 </form>
 </dialog>
