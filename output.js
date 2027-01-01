@@ -1,7 +1,7 @@
 const KEY='overlays-live-v1',stage=document.getElementById('stage'),empty=document.getElementById('empty');let current=new Map(),settings={fadeIn:800,fadeOut:800};
 function read(){try{return JSON.parse(localStorage.getItem(KEY))||{items:[]}}catch{return{items:[]}}}
-function sync(){
- const data=read();settings={fadeIn:Number(data.fadeIn??800),fadeOut:Number(data.fadeOut??800)};
+function sync(remoteData){
+ const data=remoteData||read();settings={fadeIn:Number(data.fadeIn??800),fadeOut:Number(data.fadeOut??800)};
  const wanted=(data.items||[]).filter(x=>x.enabled);
  wanted.forEach((item,index)=>{
   let frame=current.get(item.id);
