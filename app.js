@@ -30,11 +30,21 @@ function openEdit(i=null){editing=i;$('dialogTitle').textContent=i===null?'Agreg
 $('addBtn').onclick=()=>openEdit();
 $('addClockBtn').onclick=()=>{const id=crypto.randomUUID?.()||String(Date.now());data.items.push({id,name:'Reloj local',type:'clock',enabled:false,x:0,y:0,w:35,h:12});selectedId=id;save();toast('Reloj agregado')};
 $('overlayForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();let name=$('nameInput').value.trim(),url=$('urlInput').value.trim();if(!name||!safeUrl(url)){toast('Ingresa un nombre y una URL http(s) válida.');return}if(editing===null)data.items.push({id:crypto.randomUUID?.()||String(Date.now()),name,url,enabled:false,x:0,y:0,w:100,h:100});else Object.assign(data.items[editing],{name,url});$('editDialog').close();save();toast('Overlay guardado')});
-$('fadeIn').oninput=e=>{data.fadeIn=+e.target.value;$('inValue').textContent=(data.fadeIn/1000).toFixed(1)+' s';localStorage.setItem(KEY,JSON.stringify(data))};
-$('fadeOut').oninput=e=>{data.fadeOut=+e.target.value;$('outValue').textContent=(data.fadeOut/1000).toFixed(1)+' s';localStorage.setItem(KEY,JSON.stringify(data))};
+$('fadeIn').oninput=e=>{data.fadeIn=+e.target.value;$('inValue').textContent=(data.fadeIn/1000).toFixed(1)+' s';localStorage.setItem(KEY,JSON.stringify(data));if(firebaseReady)db.ref('overlays').set(data).catch(console.error)};
+$('fadeOut').oninput=e=>{data.fadeOut=+e.target.value;$('outValue').textContent=(data.fadeOut/1000).toFixed(1)+' s';localStorage.setItem(KEY,JSON.stringify(data));if(firebaseReady)db.ref('overlays').set(data).catch(console.error)};
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('outputUrl').value);toast('URL copiada')}catch{$('outputUrl').select();document.execCommand('copy');toast('URL copiada')}};
 window.addEventListener('storage',e=>{if(e.key===KEY){data=load();render()}});
 render();
+const loginForm=$('loginForm'),loginError=$('loginError');
+loginForm.addEventListener('submit',async e=>{e.preventDefault();loginError.textContent='';try{await auth.signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPassword').value)}catch(err){loginError.textContent='No se pudo iniciar sesión. Revisa el correo y la contraseña.'}});
+$('logoutBtn').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(async user=>{
+ if(!user){$('loginPanel').hidden=false;$('appContent').hidden=true;$('logoutBtn').hidden=true;firebaseReady=false;if(remoteListener)db.ref('overlays').off('value',remoteListener);return}
+ if(user.uid!==ADMIN_UID){await auth.signOut();loginError.textContent='Esta cuenta no tiene permisos de administración.';return}
+ $('loginPanel').hidden=true;$('appContent').hidden=false;$('logoutBtn').hidden=false;
+ remoteListener=snapshot=>{const remote=snapshot.val();if(remote&&Array.isArray(remote.items)){applyingRemote=true;data=remote;localStorage.setItem(KEY,JSON.stringify(data));render();applyingRemote=false}else if(remote===null){db.ref('overlays').set(data).catch(console.error)}firebaseReady=true};
+ db.ref('overlays').on('value',remoteListener);
+});
 function selectOverlay(id){selectedId=id;renderEditor();document.getElementById('editorCanvas').scrollIntoView({behavior:'smooth',block:'center'})}
 function renderEditor(){
  const canvas=$('editorCanvas'),picker=$('overlaySelect');
@@ -64,6 +74,6 @@ function renderEditor(){
   frame.style.left=it.x+'%';frame.style.top=it.y+'%';frame.style.width=it.w+'%';frame.style.height=it.h+'%';
   $('posX').value=it.x.toFixed(1);$('posY').value=it.y.toFixed(1);$('sizeW').value=it.w.toFixed(1);$('sizeH').value=it.h.toFixed(1);
  }
- function ending(){if(!drag)return;drag=null;window.removeEventListener('pointermove',moving);['x','y','w','h'].forEach(k=>it[k]=Math.round(Number(it[k])*10)/10);localStorage.setItem(KEY,JSON.stringify(data))}
+ function ending(){if(!drag)return;drag=null;window.removeEventListener('pointermove',moving);['x','y','w','h'].forEach(k=>it[k]=Math.round(Number(it[k])*10)/10);localStorage.setItem(KEY,JSON.stringify(data));if(firebaseReady)db.ref('overlays').set(data).catch(console.error)}
  frame.addEventListener('pointerdown',e=>{if(e.target!==handle)begin(e,'move')});handle.addEventListener('pointerdown',e=>begin(e,'resize'));
 }
