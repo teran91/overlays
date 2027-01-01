@@ -3,3 +3,5 @@
 .layer{inset:auto;max-width:none;max-height:none}
 
 .layer-clock{display:flex;align-items:center;justify-content:center;background:transparent;color:#fff;font-family:Arial,sans-serif;font-size:72px;font-weight:700;line-height:1;text-align:center;text-shadow:0 2px 8px #000,0 0 3px #000;white-space:nowrap;overflow:hidden}.layer-clock span{display:inline-block;white-space:nowrap;line-height:1}
+
+.layer-image{object-fit:contain;background:transparent;user-select:none;-webkit-user-drag:none}
