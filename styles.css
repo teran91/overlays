@@ -39,3 +39,16 @@
 .lowerthird-copy strong{font-family:var(--lt-font,'Montserrat',sans-serif);font-size:clamp(10px,var(--lt-title-size,42px),5cqw);text-align:var(--lt-align,left)}
 .lowerthird-copy span{background:var(--lt-secondary-bg,#e23d45);color:var(--lt-secondary-text,#fff);font-family:var(--lt-font,'Montserrat',sans-serif);font-size:clamp(8px,var(--lt-subtitle-size,22px),2.8cqw);text-align:var(--lt-align,left);border-radius:calc(var(--lt-radius,0px)*.5)}
 @media(max-width:700px){.lowerthird-fields{grid-template-columns:1fr 1fr}}
+
+/* Vista previa en vivo del Lower Third */
+#lowerThirdDialog{width:min(900px,calc(100% - 30px))}
+.lowerthird-preview-panel{margin-top:20px;padding:14px;background:#0e1729;border:1px solid #34415f;border-radius:12px}
+.lowerthird-preview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font-size:13px;color:#eaf0ff}
+.lowerthird-preview-heading span{font-size:11px;color:#94a3bd}
+.lowerthird-preview-stage{position:relative;display:flex;align-items:flex-end;width:100%;aspect-ratio:16/5;min-height:130px;padding:12px;background:linear-gradient(135deg,#263651,#111827 55%,#29364c);border-radius:8px;overflow:hidden}
+.lowerthird-live-preview{width:100%;height:58%;display:flex;align-items:stretch;container-type:size}
+.lowerthird-live-preview .lowerthird-graphic{width:100%;height:100%;filter:drop-shadow(0 4px 8px #0009)}
+.lowerthird-live-preview .lowerthird-copy{padding:5px 14px}
+.lowerthird-live-preview .lowerthird-copy strong{font-size:clamp(12px,5cqw,42px)}
+.lowerthird-live-preview .lowerthird-copy span{font-size:clamp(9px,2.7cqw,22px)}
+@media(max-width:600px){.lowerthird-preview-heading{align-items:flex-start;flex-direction:column}.lowerthird-preview-stage{min-height:110px}.lowerthird-live-preview{height:65%}}
