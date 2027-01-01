@@ -10,3 +10,16 @@
 .login-panel{min-height:calc(100vh - 76px);display:grid;place-items:center;padding:28px}.login-panel form{width:min(420px,100%);padding:30px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#141e34,#11192b)}.login-panel h2{font:600 25px 'Space Grotesk';margin:0 0 8px}.login-panel form>p:not(.eyebrow){font-size:13px;color:var(--muted);line-height:1.5}.login-panel label{display:block;font-size:12px;color:#cbd5ed;margin:16px 0}.login-panel label input{display:block;margin-top:7px}.login-panel .primary{width:100%;margin-top:8px}.login-error{color:#ff9d9d!important;min-height:18px;margin:12px 0 0!important} [hidden]{display:none!important}
 
 .editor-frame-image{background:transparent;border:1px dashed #9baaff}.editor-frame-image img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}.toolbar-actions{flex-wrap:wrap}
+
+/* Lower Third: gráfica informativa de dos niveles */
+.layer-lowerthird{display:flex;align-items:flex-end;justify-content:flex-start;background:transparent;padding:0;overflow:visible;container-type:size}
+.lowerthird-graphic{display:flex;align-items:stretch;width:100%;height:100%;min-width:0;background:transparent;font-family:'DM Sans',Arial,sans-serif;filter:drop-shadow(0 3px 7px #0008)}
+.lowerthird-graphic>img{width:auto;height:100%;max-width:22%;object-fit:contain;background:#17243b;padding:5px}
+.lowerthird-copy{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;overflow:hidden;background:#17243b;color:#fff;border-left:5px solid #e23d45;padding:5px 16px}
+.lowerthird-copy strong{font-family:'Space Grotesk','DM Sans',sans-serif;font-size:clamp(12px,4.2cqw,42px);font-weight:700;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lowerthird-copy span{display:block;min-height:1.2em;margin-top:4px;background:#e23d45;color:#fff;font-size:clamp(9px,2.3cqw,22px);font-weight:600;line-height:1.2;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editor-frame-lowerthird{min-width:2%;min-height:2%;background:transparent;border:2px solid #9baaff;container-type:size}
+.editor-frame-lowerthird .lowerthird-graphic{height:100%;width:100%;filter:none}
+.editor-frame-lowerthird .lowerthird-copy{padding:3px 8px;border-left-width:3px}
+.editor-frame-lowerthird .lowerthird-copy strong{font-size:clamp(8px,5cqw,28px)}
+.editor-frame-lowerthird .lowerthird-copy span{font-size:clamp(7px,2.5cqw,15px);margin-top:2px;padding:2px 5px}
