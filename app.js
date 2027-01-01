@@ -28,7 +28,7 @@ function move(i,d){let j=i+d;if(j<0||j>=data.items.length)return;[data.items[i],
 function removeItem(i){if(confirm('¿Eliminar "'+data.items[i].name+'"?')){const removed=data.items[i];data.items.splice(i,1);if(selectedId===removed.id)selectedId=null;save()}}
 function openEdit(i=null){editing=i;$('dialogTitle').textContent=i===null?'Agregar overlay':'Editar overlay';$('nameInput').value=i===null?'':data.items[i].name;$('urlInput').value=i===null?'':data.items[i].url;$('editDialog').showModal()}
 $('addBtn').onclick=()=>openEdit();
-$('addClockBtn').onclick=()=>{const id=crypto.randomUUID?.()||String(Date.now());data.items.push({id,name:'Reloj local',type:'clock',enabled:false,x:0,y:0,w:35,h:12});selectedId=id;save();toast('Reloj agregado')};
+$('addClockBtn').onclick=()=>{const id=crypto.randomUUID?.()||String(Date.now());data.items.push({id,name:'Reloj local',type:'clock',enabled:false,x:0,y:0,w:35,h:12,clockAspectRatio:35/12});selectedId=id;save();toast('Reloj agregado')};
 $('overlayForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();let name=$('nameInput').value.trim(),url=$('urlInput').value.trim();if(!name||!safeUrl(url)){toast('Ingresa un nombre y una URL http(s) válida.');return}if(editing===null)data.items.push({id:crypto.randomUUID?.()||String(Date.now()),name,url,enabled:false,x:0,y:0,w:100,h:100});else Object.assign(data.items[editing],{name,url});$('editDialog').close();save();toast('Overlay guardado')});
 $('fadeIn').oninput=e=>{data.fadeIn=+e.target.value;$('inValue').textContent=(data.fadeIn/1000).toFixed(1)+' s';localStorage.setItem(KEY,JSON.stringify(data));if(firebaseReady)db.ref('overlays').set(data).catch(console.error)};
 $('fadeOut').oninput=e=>{data.fadeOut=+e.target.value;$('outValue').textContent=(data.fadeOut/1000).toFixed(1)+' s';localStorage.setItem(KEY,JSON.stringify(data));if(firebaseReady)db.ref('overlays').set(data).catch(console.error)};
@@ -59,21 +59,24 @@ function renderEditor(){
  if(!it){canvas.innerHTML='<div class="canvas-empty">Selecciona un overlay en el menú para modificarlo.</div>';return}
  const geom=()=>({x:Number(it.x??0),y:Number(it.y??0),w:Number(it.w??100),h:Number(it.h??100)});
  const g=geom();
+ const clockRatio=it.type==='clock'?(Number(it.clockAspectRatio)||g.w/g.h):null;
+ if(it.type==='clock'&&!it.clockAspectRatio)it.clockAspectRatio=clockRatio;
  const frame=document.createElement('div');frame.className='editor-frame'+(it.type==='clock'?' editor-frame-clock':'');if(it.type==='clock')frame.style.containerType='size';frame.style.left=g.x+'%';frame.style.top=g.y+'%';frame.style.width=g.w+'%';frame.style.height=g.h+'%';
  if(it.type==='clock'){const clock=document.createElement('div');clock.className='editor-clock-preview';const clockText=document.createElement('span');clock.append(clockText);frame.append(clock);const update=()=>{const value=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());clockText.textContent=value;const width=clock.clientWidth,height=clock.clientHeight,measure=document.createElement('canvas').getContext('2d');measure.font='700 72px Arial';const textWidth=measure.measureText(value).width;clockText.style.fontSize=Math.max(1,Math.min(72,height*.72,width*72/textWidth))+'px'};update();const clockObserver=new ResizeObserver(update);clockObserver.observe(clock);editorClockTimer=setInterval(update,250)}else{const preview=document.createElement('iframe');preview.src=it.url;preview.title=it.name;preview.tabIndex=-1;preview.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');frame.append(preview)}
  const label=document.createElement('span');label.className='frame-label';label.textContent=it.name;frame.append(label);
  const handle=document.createElement('button');handle.type='button';handle.className='resize-handle';handle.setAttribute('aria-label','Cambiar tamaño');frame.append(handle);canvas.append(frame);
  const fields=[['posX','x'],['posY','y'],['sizeW','w'],['sizeH','h']];
- fields.forEach(([id,key])=>{$(id).value=geom()[key];$(id).onchange=e=>{const min=(key==='w'||key==='h')?1:-100;const max=(key==='w'||key==='h')?100:100;const value=Number(e.target.value);it[key]=Math.max(min,Math.min(max,Number.isFinite(value)?value:min));save()}});
- $('resetGeometry').onclick=()=>{Object.assign(it,{x:0,y:0,w:100,h:100});save()};
+ fields.forEach(([id,key])=>{$(id).value=geom()[key];if(it.type==='clock'&&(key==='w'||key==='h'))$(id).min='0.1';$(id).onchange=e=>{const value=Number(e.target.value);if(it.type==='clock'&&(key==='w'||key==='h')){if(key==='w'){const maxW=Math.min(100-it.x,(100-it.y)*clockRatio);it.w=Math.max(.1,Math.min(maxW,Number.isFinite(value)?value:.1));it.h=it.w/clockRatio}else{const maxH=Math.min(100-it.y,(100-it.x)/clockRatio);it.h=Math.max(.1,Math.min(maxH,Number.isFinite(value)?value:.1));it.w=it.h*clockRatio}}else{const min=(key==='w'||key==='h')?1:-100;it[key]=Math.max(min,Math.min(100,Number.isFinite(value)?value:min))}save()}});
+ $('resetGeometry').onclick=()=>{if(it.type==='clock'){it.x=0;it.y=0;it.w=Math.min(100,100*clockRatio/(1+clockRatio));it.h=it.w/clockRatio}else Object.assign(it,{x:0,y:0,w:100,h:100});save()};
  let drag=null;
  function begin(e,mode){if(e.button!==0)return;e.preventDefault();const r=canvas.getBoundingClientRect();drag={mode,sx:e.clientX,sy:e.clientY,cw:r.width,ch:r.height,start:geom()};window.addEventListener('pointermove',moving);window.addEventListener('pointerup',ending,{once:true})}
  function moving(e){if(!drag)return;const dx=(e.clientX-drag.sx)/drag.cw*100,dy=(e.clientY-drag.sy)/drag.ch*100,a=drag.start;
   if(drag.mode==='move'){it.x=Math.max(-100,Math.min(100,a.x+dx));it.y=Math.max(-100,Math.min(100,a.y+dy))}
+  else if(it.type==='clock'){const useWidth=Math.abs(dx/Math.max(a.w,.1))>=Math.abs(dy/Math.max(a.h,.1));const proposedW=useWidth?a.w+dx:(a.h+dy)*clockRatio;const maxW=Math.min(100-a.x,(100-a.y)*clockRatio);it.w=Math.max(.1,Math.min(maxW,proposedW));it.h=it.w/clockRatio}
   else{it.w=Math.max(1,Math.min(100-a.x,a.w+dx));it.h=Math.max(1,Math.min(100-a.y,a.h+dy))}
   frame.style.left=it.x+'%';frame.style.top=it.y+'%';frame.style.width=it.w+'%';frame.style.height=it.h+'%';
   $('posX').value=it.x.toFixed(1);$('posY').value=it.y.toFixed(1);$('sizeW').value=it.w.toFixed(1);$('sizeH').value=it.h.toFixed(1);
  }
- function ending(){if(!drag)return;drag=null;window.removeEventListener('pointermove',moving);['x','y','w','h'].forEach(k=>it[k]=Math.round(Number(it[k])*10)/10);localStorage.setItem(KEY,JSON.stringify(data));if(firebaseReady)db.ref('overlays').set(data).catch(console.error)}
+ function ending(){if(!drag)return;drag=null;window.removeEventListener('pointermove',moving);['x','y','w'].forEach(k=>it[k]=Math.round(Number(it[k])*10)/10);if(it.type==='clock')it.h=it.w/clockRatio;else it.h=Math.round(Number(it.h)*10)/10;localStorage.setItem(KEY,JSON.stringify(data));if(firebaseReady)db.ref('overlays').set(data).catch(console.error)}
  frame.addEventListener('pointerdown',e=>{if(e.target!==handle)begin(e,'move')});handle.addEventListener('pointerdown',e=>begin(e,'resize'));
 }
