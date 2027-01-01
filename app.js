@@ -25,7 +25,7 @@ function render(){
  renderEditor();
 }
 function move(i,d){let j=i+d;if(j<0||j>=data.items.length)return;[data.items[i],data.items[j]]=[data.items[j],data.items[i]];save()}
-function removeItem(i){if(confirm('¿Eliminar \"'+data.items[i].name+'\"?')){const removed=data.items[i];data.items.splice(i,1);if(selectedId===removed.id)selectedId=null;save();if(removed.storagePath)storage.ref(removed.storagePath).delete().catch(e=>console.warn('No se pudo borrar el archivo de Storage:',e))}}
+function removeItem(i){if(confirm('¿Eliminar \"'+data.items[i].name+'\"?')){const removed=data.items[i];data.items.splice(i,1);if(selectedId===removed.id)selectedId=null;save()}}
 function openEdit(i=null){editing=i;$('dialogTitle').textContent=i===null?'Agregar overlay':'Editar overlay';$('nameInput').value=i===null?'':data.items[i].name;$('urlInput').value=i===null?'':data.items[i].url;$('editDialog').showModal()}
 $('addBtn').onclick=()=>openEdit();
 let editingImageId=null;
