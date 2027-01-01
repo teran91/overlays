@@ -88,3 +88,19 @@
 .layer-lowerthird.leaving .lt-anim-zoom{animation:lt-zoom-out .4s ease-in both}
 .layer-lowerthird.leaving .lt-anim-fade{animation:lt-fade-out .4s ease-in both}
 @media(prefers-reduced-motion:reduce){.lt-anim-slide-left,.lt-anim-slide-up,.lt-anim-reveal,.lt-anim-zoom,.lt-anim-fade,.layer-lowerthird.leaving .lowerthird-graphic{animation:none!important}}
+
+
+/* Fondos animados del Lower Third: independientes de entrada y salida */
+.lowerthird-copy{position:relative;isolation:isolate}
+.lowerthird-copy::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit}
+.lowerthird-copy>*{position:relative;z-index:1}
+.lt-bg-shine .lowerthird-copy,.lt-bg-lines .lowerthird-copy,.lt-bg-gradient .lowerthird-copy,.lt-bg-particles .lowerthird-copy{background:transparent}
+.lt-bg-shine .lowerthird-copy::before{background:linear-gradient(110deg,var(--lt-primary-bg) 0%,var(--lt-primary-bg) 38%,color-mix(in srgb,var(--lt-primary-bg),white 38%) 50%,var(--lt-primary-bg) 62%,var(--lt-primary-bg) 100%);background-size:240% 100%;animation:lt-bg-shine var(--lt-bg-speed,10s) ease-in-out infinite}
+.lt-bg-lines .lowerthird-copy::before{background:repeating-linear-gradient(125deg,var(--lt-primary-bg) 0 22px,color-mix(in srgb,var(--lt-primary-bg),white 13%) 23px 26px,var(--lt-primary-bg) 27px 48px);background-size:180% 180%;animation:lt-bg-lines var(--lt-bg-speed,10s) linear infinite}
+.lt-bg-gradient .lowerthird-copy::before{background:linear-gradient(115deg,var(--lt-primary-bg),color-mix(in srgb,var(--lt-primary-bg),var(--lt-accent) 48%),var(--lt-primary-bg));background-size:250% 250%;animation:lt-bg-gradient var(--lt-bg-speed,10s) ease infinite}
+.lt-bg-particles .lowerthird-copy::before{background:radial-gradient(circle at 12% 30%,#ffffff70 0 1px,transparent 2px),radial-gradient(circle at 42% 75%,#ffffff55 0 1.5px,transparent 2.5px),radial-gradient(circle at 76% 22%,#ffffff65 0 1px,transparent 2px),radial-gradient(circle at 91% 68%,#ffffff55 0 1px,transparent 2px),var(--lt-primary-bg);background-size:130px 90px,170px 110px,110px 80px,150px 100px,auto;animation:lt-bg-particles var(--lt-bg-speed,10s) linear infinite}
+@keyframes lt-bg-shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+@keyframes lt-bg-lines{from{background-position:0 0}to{background-position:160px 0}}
+@keyframes lt-bg-gradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes lt-bg-particles{from{background-position:0 0,0 0,0 0,0 0,0 0}to{background-position:130px -90px,-170px 110px,110px -80px,-150px 100px,0 0}}
+@media(prefers-reduced-motion:reduce){.lt-bg-shine .lowerthird-copy::before,.lt-bg-lines .lowerthird-copy::before,.lt-bg-gradient .lowerthird-copy::before,.lt-bg-particles .lowerthird-copy::before{animation:none!important}}
