@@ -1,7 +1,11 @@
 const KEY='overlays-live-v1';let data=load(),editing=null,selectedId=null,editorClockTimer=null;
+const firebaseConfig={apiKey:"AIzaSyDRnoUhasBMbXtnnnLXGFlJIkRgceR04JI",authDomain:"overlays-6f06c.firebaseapp.com",databaseURL:"https://overlays-6f06c-default-rtdb.firebaseio.com",projectId:"overlays-6f06c",storageBucket:"overlays-6f06c.firebasestorage.app",messagingSenderId:"871671807954",appId:"1:871671807954:web:b34882e46a93666ed4120b"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.database(),ADMIN_UID="Ky6HNz5wDXXA4gheCNjaZoe59dj2";
+let firebaseReady=false,applyingRemote=false,remoteListener=null;
 const $=id=>document.getElementById(id);
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{items:[],fadeIn:800,fadeOut:800}}catch{return{items:[],fadeIn:800,fadeOut:800}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render();$('activeCount').textContent=data.items.filter(x=>x.enabled).length+' activos';}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render();$('activeCount').textContent=data.items.filter(x=>x.enabled).length+' activos';if(firebaseReady&&!applyingRemote)db.ref('overlays').set(data).catch(e=>{console.error(e);toast('Error al sincronizar con Firebase')})}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function safeUrl(s){try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)}catch{return false}}
 function render(){
