@@ -10,22 +10,22 @@
   <div class="brand"><span class="brand-mark">OL</span><div><strong>Overlays Live</strong><small>Panel de control</small></div></div>
   <div style="display:flex;gap:12px;align-items:center"><button class="secondary" id="logoutBtn" type="button" hidden>Cerrar sesión</button><a class="output-link" href="overlay.html" target="_blank">Abrir salida OBS ↗</a></div>
 </header>
-<section id="loginPanel" class="login-panel"><form id="loginForm"><p class="eyebrow">ACCESO ADMINISTRADOR</p><h2>Iniciar sesión</h2><p>Ingresa con tu cuenta autorizada para administrar los overlays.</p><label>Correo electrónico<input id="loginEmail" type="email" autocomplete="username" required></label><label>Contraseña<input id="loginPassword" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Ingresar</button><p id="loginError" class="login-error" role="alert"></p></form></section><div id="appContent" hidden><main class="wrap">
-  <section class="hero">
+<section id="loginPanel" class="login-panel"><form id="loginForm"><p class="eyebrow">ACCESO ADMINISTRADOR</p><h2>Iniciar sesión</h2><p>Ingresa con tu cuenta autorizada para administrar los overlays.</p><label>Correo electrónico<input id="loginEmail" type="email" autocomplete="username" required></label><label>Contraseña<input id="loginPassword" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Ingresar</button><p id="loginError" class="login-error" role="alert"></p></form></section><div id="appContent" hidden><div class="studio-shell"><aside class="studio-sidebar"><div class="sidebar-caption">ESTUDIO</div><a class="studio-nav active" href="#studio-home">⌂ <span>Inicio</span></a><a class="studio-nav" href="#studio-library">▦ <span>Gráficos y fuentes</span></a><a class="studio-nav" href="#studio-schedules">◷ <span>Automatización</span></a><a class="studio-nav" href="#studio-editor">✥ <span>Composición</span></a><a class="studio-nav" href="#studio-output">▣ <span>Salida OBS</span></a><div class="sidebar-caption sidebar-bottom">PRODUCCIÓN</div><div class="sidebar-status"><i></i><span>Panel conectado</span></div></aside><main class="wrap">
+  <section class="hero" id="studio-home">
     <div><p class="eyebrow">CENTRO DE CONTROL</p><h1>Una pantalla.<br><em>Todos tus overlays.</em></h1>
     <p class="sub">Agrupa páginas externas en una sola salida para OBS. Controla qué aparece, el orden de las capas y las transiciones.</p></div>
     <div class="hero-card"><span class="pulse"></span><div><b id="activeCount">0 activos</b><small>Overlays en pantalla</small></div></div>
   </section>
 
-  <section class="toolbar">
+  <section class="toolbar" id="studio-library">
     <div><h2>Tus overlays</h2><p>Agrega las direcciones web que quieras combinar.</p></div>
     <div class="toolbar-actions"><button class="secondary" id="addClockBtn" type="button">＋ Agregar reloj</button><button class="secondary" id="addImageBtn" type="button">＋ Agregar imagen</button><button class="secondary" id="addBannerBtn" type="button">＋ Publicidad banner</button><button class="secondary" id="addTvGraphicBtn" type="button">＋ Gráfico televisivo</button><button class="secondary" id="addLowerThirdBtn" type="button">＋ Agregar Lower Third</button><button class="primary" id="addBtn">＋ Agregar URL</button></div>
   </section>
   <section id="overlayList" class="overlay-list"></section>
-  <section class="panel schedule-panel"><div class="editor-heading"><div><p class="eyebrow">AUTOMATIZACIÓN</p><h2>Programación de Lower Thirds</h2><p>Organiza tus gráficas existentes en grupos y define cuándo deben aparecer automáticamente.</p></div><button class="primary" id="addScheduleBtn" type="button">＋ Crear programación</button></div><div id="scheduleList" class="schedule-list"></div></section>
+  <section class="panel schedule-panel" id="studio-schedules"><div class="editor-heading"><div><p class="eyebrow">AUTOMATIZACIÓN</p><h2>Programación de Lower Thirds</h2><p>Organiza tus gráficas existentes en grupos y define cuándo deben aparecer automáticamente.</p></div><button class="primary" id="addScheduleBtn" type="button">＋ Crear programación</button></div><div id="scheduleList" class="schedule-list"></div></section>
 
 
-  <section class="editor panel">
+  <section class="editor panel" id="studio-editor">
     <div class="editor-heading">
       <div><p class="eyebrow">DISEÑO EN PANTALLA</p><h2>Ajustar posición y tamaño</h2><p>Selecciona un overlay y arrástralo en la vista previa. Usa la esquina para cambiar su tamaño.</p></div>
       <label class="overlay-picker">Overlay a modificar<select id="overlaySelect"><option value="">Selecciona un overlay</option></select></label>
@@ -49,12 +49,12 @@
       <label>Salida <output id="outValue">0,8 s</output><input id="fadeOut" type="range" min="0" max="3000" step="100" value="800"></label>
     </div>
   </section>
-  <section class="share panel">
+  <section class="share panel" id="studio-output">
     <div><p class="eyebrow">SALIDA UNIFICADA</p><h2>Tu URL para OBS</h2><p>Agrega esta dirección como una fuente de navegador en OBS. Configura el tamaño según tu escena (por ejemplo, 1920 × 1080).</p></div>
     <div class="url-row"><input id="outputUrl" readonly><button id="copyBtn" class="secondary">Copiar URL</button><a class="secondary" href="overlay.html" target="_blank">Previsualizar</a></div>
   </section>
   <p class="footnote">Los cambios se guardan en este navegador. Para controlar la salida desde otro dispositivo, ambos deben compartir un servicio de sincronización; esa función se puede incorporar en una siguiente etapa.</p>
-</main>
+</main></div></div>
 
 <dialog id="editDialog">
 <form method="dialog" id="overlayForm">
