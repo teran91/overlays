@@ -4,7 +4,9 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database(),ADMIN_UID="Ky6HNz5wDXXA4gheCNjaZoe59dj2";
 let firebaseReady=false,applyingRemote=false,remoteListener=null;
 const $=id=>document.getElementById(id);
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{items:[],fadeIn:800,fadeOut:800}}catch{return{items:[],fadeIn:800,fadeOut:800}}}
+function normalizeCollection(value){if(Array.isArray(value))return value.filter(item=>item!==null&&item!==undefined);if(value&&typeof value==='object')return Object.keys(value).sort((a,b)=>{const na=Number(a),nb=Number(b);return Number.isFinite(na)&&Number.isFinite(nb)?na-nb:a.localeCompare(b)}).map(key=>value[key]).filter(item=>item!==null&&item!==undefined);return []}
+function normalizeData(value){const normalized=value&&typeof value==='object'?{...value}:{};['items','scheduleGroups','scenes','studioElements','nowPlayingPresets','rundown'].forEach(key=>{if(key==='items'||normalized[key]!==undefined&&normalized[key]!==null)normalized[key]=normalizeCollection(normalized[key])});return normalized}
+function load(){try{return normalizeData(JSON.parse(localStorage.getItem(KEY))||{items:[],fadeIn:800,fadeOut:800})}catch{return{items:[],fadeIn:800,fadeOut:800}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render();$('activeCount').textContent=data.items.filter(x=>x.enabled).length+' activos';if(firebaseReady&&!applyingRemote)db.ref('overlays').set(data).catch(e=>{console.error(e);toast('Error al sincronizar con Firebase')})}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function safeUrl(s){try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)}catch{return false}}
@@ -137,9 +139,8 @@ auth.onAuthStateChanged(async user=>{
  remoteListener=snapshot=>{
   const remote=snapshot.val();
   if(remote&&remote.items&&typeof remote.items==='object'){
-   const remoteItems=Array.isArray(remote.items)?remote.items:Object.keys(remote.items).sort((a,b)=>Number(a)-Number(b)).map(k=>remote.items[k]);
    applyingRemote=true;
-   data={...remote,items:remoteItems};
+   data=normalizeData(remote);
    localStorage.setItem(KEY,JSON.stringify(data));
    try{render()}catch(err){console.error('Error al mostrar overlays recibidos:',err);toast('Los datos llegaron, pero hubo un error al mostrarlos. Revisa la consola.')}
    finally{applyingRemote=false}
