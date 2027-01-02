@@ -8,6 +8,8 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||{items:[],fade
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render();$('activeCount').textContent=data.items.filter(x=>x.enabled).length+' activos';if(firebaseReady&&!applyingRemote)db.ref('overlays').set(data).catch(e=>{console.error(e);toast('Error al sincronizar con Firebase')})}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function safeUrl(s){try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)}catch{return false}}
+function renderNowPlayingSettings(){const s={design:'modern',accent:'#e23d45',showCover:true,...(data.nowPlaying||{})};if($('nowPlayingDesign'))$('nowPlayingDesign').value=s.design;if($('nowPlayingAccent'))$('nowPlayingAccent').value=s.accent;if($('nowPlayingCover'))$('nowPlayingCover').checked=s.showCover!==false;}
+function saveNowPlayingSettings(){data.nowPlaying={design:$('nowPlayingDesign').value,accent:$('nowPlayingAccent').value,showCover:$('nowPlayingCover').checked};save();}
 function render(){
  renderGraphicTemplateGallery();
  renderSchedules();
@@ -15,6 +17,7 @@ function render(){
  renderStudioElements();
  renderPreviewProgram();
  renderRundown();
+ renderNowPlayingSettings();
  const list=$('overlayList');list.innerHTML='';
  if(!data.items.length){list.innerHTML='<div class="empty-state">Todavía no tienes overlays.<br>Selecciona <b>Agregar URL</b> para incorporar tu primera fuente.</div>'}
  const scheduledIds=new Set((data.scheduleGroups||[]).flatMap(g=>g.itemIds||[]));
@@ -112,6 +115,10 @@ $('fadeIn').oninput=e=>{data.fadeIn=+e.target.value;$('inValue').textContent=(da
 $('fadeOut').oninput=e=>{data.fadeOut=+e.target.value;$('outValue').textContent=(data.fadeOut/1000).toFixed(1)+' s';localStorage.setItem(KEY,JSON.stringify(data));if(firebaseReady)db.ref('overlays').set(data).catch(console.error)};
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('outputUrl').value);toast('URL copiada')}catch{$('outputUrl').select();document.execCommand('copy');toast('URL copiada')}};
 window.addEventListener('storage',e=>{if(e.key===KEY){data=load();render()}});
+$('nowPlayingDesign')?.addEventListener('change',saveNowPlayingSettings);
+$('nowPlayingAccent')?.addEventListener('change',saveNowPlayingSettings);
+$('nowPlayingCover')?.addEventListener('change',saveNowPlayingSettings);
+$('copyNowPlayingUrl')?.addEventListener('click',async()=>{const url=new URL('now-playing.html',location.href).href;try{await navigator.clipboard.writeText(url);toast('URL Ahora suena copiada')}catch{toast(url)}});
 const loginForm=$('loginForm'),loginError=$('loginError');
 loginForm.addEventListener('submit',async e=>{e.preventDefault();loginError.textContent='';try{await auth.signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPassword').value)}catch(err){console.error('Error de inicio de sesión:',err);loginError.textContent='Error: '+(err.code||'desconocido')+' — '+(err.message||'No se pudo iniciar sesión.')}});
 $('logoutBtn').onclick=()=>auth.signOut();
