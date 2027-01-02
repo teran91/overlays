@@ -105,3 +105,49 @@
 .tv-kind-remote{border-left:8px solid var(--tv-accent)}.tv-kind-special{border-bottom:5px solid var(--tv-accent)}
 .layer-tvgraphic{position:absolute;inset:auto}
 @keyframes tv-alert-pulse{50%{filter:brightness(1.5)}}@keyframes tv-live-pulse{50%{opacity:.35;transform:scale(.8)}}
+
+
+/* Plantillas profesionales de gráficos televisivos */
+.tv-graphic{position:relative;isolation:isolate;border-radius:3px}
+.tv-graphic::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none}
+.tv-graphic>*{position:relative;z-index:1}
+.tv-graphic .tv-copy{padding:1.5% 2%}
+.tv-design-breaking{background:linear-gradient(105deg,#a90f1a 0 13%,#fff 13% 88%,#b51220 88%);color:#101827;border:3px solid #d71920;box-shadow:0 5px 18px #0008}
+.tv-design-breaking::before{inset:auto 0 0 12%;height:18%;background:linear-gradient(90deg,#9e101b,#e21d2d);transform:skewX(-18deg);transform-origin:left}
+.tv-design-breaking .tv-copy .tv-tag{background:#c81020;color:#fff;text-transform:uppercase;box-shadow:0 2px 6px #0003}
+.tv-design-breaking .tv-copy strong{font-family:'Oswald',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+.tv-design-live{width:max-content;min-width:0;border-radius:999px;padding:2% 5%;background:linear-gradient(110deg,#e00019,#a90012);border:2px solid #fff;box-shadow:0 4px 18px #0008;color:#fff;gap:12px}
+.tv-design-live .tv-copy .tv-tag{display:none}
+.tv-design-live .tv-copy strong{font-family:'Montserrat',sans-serif;font-weight:900;text-transform:uppercase;white-space:nowrap}
+.tv-design-live .tv-live-dot{width:clamp(8px,1.5cqw,18px);height:clamp(8px,1.5cqw,18px);flex:0 0 auto}
+.tv-design-identity{background:linear-gradient(100deg,#063b85,#0879d9 22%,#f8fbff 22%,#fff 78%,#0750a4 78%);color:#071a37;border-bottom:5px solid #0754ae;box-shadow:0 5px 16px #0007}
+.tv-design-identity::before{inset:8% auto 8% 1%;width:17%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#72baff 35%,#0754ae 70%);border:4px solid #fff;box-shadow:0 2px 12px #001b48}
+.tv-design-identity .tv-copy{margin-left:16%;padding-left:2%}
+.tv-design-identity .tv-copy .tv-tag{background:#0754ae}
+.tv-design-identity .tv-copy strong{text-transform:uppercase;font-family:'Oswald',sans-serif}
+.tv-design-ticker{background:linear-gradient(90deg,#071a36,#123e79);color:#fff;border-top:4px solid #e31b32;border-bottom:4px solid #e31b32;border-radius:2px}
+.tv-design-ticker .tv-copy{flex-direction:row;align-items:center;gap:2%;white-space:nowrap}
+.tv-design-ticker .tv-copy .tv-tag{flex:0 0 auto;background:#d71920}
+.tv-design-ticker .tv-copy strong{font-size:clamp(10px,2.6cqw,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-design-ticker .tv-copy span,.tv-design-ticker .tv-copy em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-design-remote{background:linear-gradient(105deg,#06418e,#0b68c4 25%,#f7fbff 25%,#fff 76%,#082d60 76%);color:#071a37;border-bottom:6px solid #092e63;clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
+.tv-design-remote>img{width:27%;height:100%;object-fit:cover;flex-basis:27%;border-left:5px solid #fff}
+.tv-design-remote .tv-copy{padding-left:2%}
+.tv-design-remote .tv-copy .tv-tag{background:#d71920}
+.tv-design-social{border-radius:999px;background:linear-gradient(100deg,#073b91,#087ce2 65%,#f5f8ff 65%);border:2px solid #fff;color:#fff;box-shadow:0 5px 16px #0007}
+.tv-design-social .tv-copy{flex-direction:row;align-items:center;gap:2%}
+.tv-design-social .tv-copy .tv-tag{background:transparent;padding:0;font-size:clamp(9px,2cqw,20px)}
+.tv-design-social .tv-copy strong{font-size:clamp(10px,2.6cqw,27px);white-space:nowrap}
+.tv-design-sports{background:linear-gradient(100deg,#034b9b,#0879e1 17%,#fff 17% 83%,#06448e 83%);color:#061b3a;clip-path:polygon(0 0,100% 0,96% 100%,0 100%);border-bottom:7px solid #063e86}
+.tv-design-sports::before{inset:12% auto 12% 1%;width:14%;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,#111 36% 43%,#fff 44% 48%,#0754ae 50%);border:2px solid #fff}
+.tv-design-sports .tv-copy{margin-left:13%;flex-direction:row;align-items:center;gap:3%}
+.tv-design-sports .tv-copy .tv-tag{display:none}
+.tv-design-sports .tv-copy strong{font-family:'Bebas Neue',sans-serif;font-size:clamp(14px,4cqw,42px);text-transform:uppercase;white-space:nowrap}
+.tv-design-sports .tv-copy span{background:#071a36;color:#fff;padding:.2em .6em;border-radius:5px;font-weight:900;font-size:clamp(13px,3.6cqw,36px);white-space:nowrap}
+.tv-design-sports .tv-copy em{font-size:clamp(8px,1.8cqw,18px);white-space:nowrap}
+.tv-design-promo{background:linear-gradient(110deg,#b90016,#f32232 70%,#a90012);color:#fff;clip-path:polygon(8% 0,100% 0,94% 100%,0 100%);border-bottom:5px solid #fff;box-shadow:0 5px 18px #0008}
+.tv-design-promo::before{inset:8% 0 8% 8%;border:2px solid #ffffff80;transform:skewX(-14deg)}
+.tv-design-promo .tv-copy{padding-left:8%}
+.tv-design-promo .tv-copy .tv-tag{background:#fff;color:#b90016}
+.tv-design-promo .tv-copy strong{text-transform:uppercase;font-family:'Bebas Neue',sans-serif;font-size:clamp(16px,5cqw,48px)}
+.tv-design-promo .tv-copy span{background:#fff;color:#171717;padding:.25em .6em;font-weight:800}
