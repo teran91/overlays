@@ -12,6 +12,7 @@ function render(){
  renderSchedules();
  renderScenes();
  renderStudioElements();
+ renderPreviewProgram();
  const list=$('overlayList');list.innerHTML='';
  if(!data.items.length){list.innerHTML='<div class="empty-state">Todavía no tienes overlays.<br>Selecciona <b>Agregar URL</b> para incorporar tu primera fuente.</div>'}
  const scheduledIds=new Set((data.scheduleGroups||[]).flatMap(g=>g.itemIds||[]));
@@ -165,3 +166,37 @@ function saveStudioElement(){const item=(data.studioElements||[]).find(x=>x.id==
 function deleteStudioElement(){if(!selectedStudioElementId)return;const item=(data.studioElements||[]).find(x=>x.id===selectedStudioElementId);if(!item||!confirm('¿Eliminar la capa '+item.name+'?'))return;data.studioElements=data.studioElements.filter(x=>x.id!==selectedStudioElementId);selectedStudioElementId=null;save();}
 function moveStudioElement(index,delta){const list=data.studioElements||[],next=index+delta;if(next<0||next>=list.length)return;[list[index],list[next]]=[list[next],list[index]];save();}
 $('addTextElement')?.addEventListener('click',()=>createStudioElement('studioText'));$('addImageElement')?.addEventListener('click',()=>createStudioElement('studioImage'));$('addShapeElement')?.addEventListener('click',()=>createStudioElement('studioShape'));$('saveElementBtn')?.addEventListener('click',saveStudioElement);$('deleteElementBtn')?.addEventListener('click',deleteStudioElement);
+
+
+
+// Vista previa / Programa: la selección preparada no afecta OBS hasta "Llevar al aire".
+function getCurrentSelection(){
+ const scheduled=new Set((data.scheduleGroups||[]).flatMap(g=>g.itemIds||[]));
+ return {
+  itemIds:(data.items||[]).filter(item=>item.enabled&&!scheduled.has(item.id)).map(item=>item.id),
+  elementIds:(data.studioElements||[]).filter(item=>item.enabled!==false).map(item=>item.id)
+ };
+}
+function selectionNames(snapshot){
+ const names=[...(snapshot?.itemIds||[]).map(id=>data.items.find(x=>x.id===id)?.name),...(snapshot?.elementIds||[]).map(id=>(data.studioElements||[]).find(x=>x.id===id)?.name)].filter(Boolean);
+ return names;
+}
+function renderPreviewProgram(){
+ const preview=data.previewSnapshot||null,program=data.programEnabled&&data.programSnapshot;
+ const previewNames=selectionNames(preview),programNames=selectionNames(data.programSnapshot);
+ const previewStatus=$('previewStatus'),previewDetails=$('previewDetails'),programStatus=$('programStatus'),programDetails=$('programDetails'),take=$('takeLiveBtn');
+ if(!previewStatus||!programStatus)return;
+ previewStatus.textContent=preview?'Lista preparada':'Sin preparar';
+ previewDetails.textContent=preview?(previewNames.length?previewNames.join(' · '):'La vista previa está vacía.'):'Activa los gráficos y capas que quieras preparar.';
+ programStatus.textContent=program?'Programa en emisión':'Control directo';
+ programDetails.textContent=program?(programNames.length?programNames.join(' · '):'Programa sin gráficos manuales.'):'La salida sigue los interruptores actuales.';
+ take.disabled=!preview;
+ const liveBadge=document.querySelector('.program-live-indicator');
+ if(liveBadge)liveBadge.innerHTML=program?'<i></i> PROGRAMA ACTIVO':'<i></i> CONTROL DIRECTO';
+}
+function preparePreview(){data.previewSnapshot=getCurrentSelection();save();toast('Vista previa preparada');}
+function takePreviewLive(){if(!data.previewSnapshot){toast('Primero prepara una vista previa');return}data.programSnapshot=JSON.parse(JSON.stringify(data.previewSnapshot));data.programEnabled=true;save();toast('Composición enviada al aire');}
+function returnToDirectControl(){if(!data.programEnabled)return;data.programEnabled=false;save();toast('Control directo restaurado');}
+$('preparePreviewBtn')?.addEventListener('click',preparePreview);
+$('takeLiveBtn')?.addEventListener('click',takePreviewLive);
+$('returnDirectBtn')?.addEventListener('click',returnToDirectControl);
