@@ -213,7 +213,7 @@ function rundownSourceOptions(){
  const select=$('rundownSource');if(!select)return;const previous=select.value;select.replaceChildren();
  const first=document.createElement('option');first.value='';first.textContent='Selecciona un gráfico, capa o escena';select.append(first);
  const groups=[
-  {label:'Gráficos y fuentes',items:(data.items||[]).filter(item=>!(data.scheduleGroups||[]).some(g=>(g.itemIds||[]).includes(item.id))).map(item=>({value:'item:'+item.id,label:item.name||'Gráfico'}))},
+  {label:'Gráficos y fuentes',items:(data.items||[]).map(item=>({value:'item:'+item.id,label:(item.name||'Gráfico')+(item.type==='lowerthird'&&(data.scheduleGroups||[]).some(g=>(g.itemIds||[]).includes(item.id))?' · Lower Third programado':'' )}))},
   {label:'Capas',items:(data.studioElements||[]).map(item=>({value:'element:'+item.id,label:item.name||'Capa'}))},
   {label:'Escenas',items:(data.scenes||[]).map(item=>({value:'scene:'+item.id,label:item.name||'Escena'}))}
  ];
