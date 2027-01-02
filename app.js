@@ -13,6 +13,7 @@ function render(){
  renderScenes();
  renderStudioElements();
  renderPreviewProgram();
+ renderRundown();
  const list=$('overlayList');list.innerHTML='';
  if(!data.items.length){list.innerHTML='<div class="empty-state">Todavía no tienes overlays.<br>Selecciona <b>Agregar URL</b> para incorporar tu primera fuente.</div>'}
  const scheduledIds=new Set((data.scheduleGroups||[]).flatMap(g=>g.itemIds||[]));
@@ -205,3 +206,78 @@ $('returnDirectBtn')?.addEventListener('click',returnToDirectControl);
 function sendPreviewData(){const frame=$('previewMonitor');if(frame?.contentWindow)frame.contentWindow.postMessage({type:'overlays-preview-data',data},location.origin)}
 $('previewMonitor')?.addEventListener('load',sendPreviewData);
 window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==$('previewMonitor')?.contentWindow||event.data?.type!=='overlays-preview-ready')return;sendPreviewData()});
+
+/* Rundown: cola de emisión independiente de los controles originales. */
+let rundownTimer=null,rundownSecondsLeft=0,rundownCurrentIndex=-1,rundownRunning=false;
+function rundownSourceOptions(){
+ const select=$('rundownSource');if(!select)return;const previous=select.value;select.replaceChildren();
+ const first=document.createElement('option');first.value='';first.textContent='Selecciona un gráfico, capa o escena';select.append(first);
+ const groups=[
+  {label:'Gráficos y fuentes',items:(data.items||[]).filter(item=>!(data.scheduleGroups||[]).some(g=>(g.itemIds||[]).includes(item.id))).map(item=>({value:'item:'+item.id,label:item.name||'Gráfico'}))},
+  {label:'Capas',items:(data.studioElements||[]).map(item=>({value:'element:'+item.id,label:item.name||'Capa'}))},
+  {label:'Escenas',items:(data.scenes||[]).map(item=>({value:'scene:'+item.id,label:item.name||'Escena'}))}
+ ];
+ groups.forEach(group=>{if(!group.items.length)return;const optgroup=document.createElement('optgroup');optgroup.label=group.label;group.items.forEach(item=>{const option=document.createElement('option');option.value=item.value;option.textContent=item.label;optgroup.append(option)});select.append(optgroup)});
+ if([...select.options].some(option=>option.value===previous))select.value=previous;
+}
+function rundownSnapshot(entry){
+ if(entry.kind==='item')return {itemIds:[entry.refId],elementIds:[]};
+ if(entry.kind==='element')return {itemIds:[],elementIds:[entry.refId]};
+ const scene=(data.scenes||[]).find(item=>item.id===entry.refId);
+ return scene?{itemIds:[...(scene.itemIds||[])],elementIds:[...(scene.elementIds||[])]}:{itemIds:[],elementIds:[]};
+}
+function rundownEntryName(entry){
+ if(entry.kind==='item')return data.items.find(item=>item.id===entry.refId)?.name||'Gráfico eliminado';
+ if(entry.kind==='element')return (data.studioElements||[]).find(item=>item.id===entry.refId)?.name||'Capa eliminada';
+ return (data.scenes||[]).find(item=>item.id===entry.refId)?.name||'Escena eliminada';
+}
+function renderRundown(){
+ const root=$('rundownList');if(!root)return;rundownSourceOptions();root.replaceChildren();
+ const entries=Array.isArray(data.rundown)?data.rundown:[];
+ if(!entries.length){const empty=document.createElement('p');empty.className='hint';empty.textContent='Todavía no hay elementos. Agrega gráficos, capas o escenas desde el selector.';root.append(empty)}
+ entries.forEach((entry,index)=>{
+  const row=document.createElement('article');row.className='rundown-entry'+(index===rundownCurrentIndex?' is-current':'');
+  const number=document.createElement('span');number.className='rundown-number';number.textContent=String(index+1).padStart(2,'0');
+  const info=document.createElement('div');info.className='rundown-entry-info';const title=document.createElement('strong');title.textContent=rundownEntryName(entry);const meta=document.createElement('small');meta.textContent=(entry.kind==='item'?'GRÁFICO':entry.kind==='element'?'CAPA':'ESCENA')+' · '+Math.max(1,Number(entry.duration)||10)+' s';info.append(title,meta);
+  const actions=document.createElement('div');actions.className='rundown-entry-actions';
+  const prepare=document.createElement('button');prepare.type='button';prepare.className='secondary';prepare.textContent='Preparar';prepare.onclick=()=>{data.previewSnapshot=rundownSnapshot(entry);save();toast('Elemento preparado en PREVIEW')};
+  const live=document.createElement('button');live.type='button';live.className='primary';live.textContent='Al aire';live.onclick=()=>{if(rundownRunning){rundownCurrentIndex=index;rundownSecondsLeft=Math.max(1,Number(entry.duration)||10)}launchRundownEntry(index)};
+  const up=document.createElement('button');up.type='button';up.className='icon-btn';up.textContent='↑';up.title='Subir';up.disabled=index===0;up.onclick=()=>moveRundownEntry(index,-1);
+  const down=document.createElement('button');down.type='button';down.className='icon-btn';down.textContent='↓';down.title='Bajar';down.disabled=index===entries.length-1;down.onclick=()=>moveRundownEntry(index,1);
+  const remove=document.createElement('button');remove.type='button';remove.className='icon-btn danger';remove.textContent='×';remove.title='Quitar de la lista';remove.onclick=()=>removeRundownEntry(index);
+  actions.append(prepare,live,up,down,remove);row.append(number,info,actions);root.append(row);
+ });
+ const state=$('rundownState'),countdown=$('rundownCountdown'),start=$('rundownStartBtn'),pause=$('rundownPauseBtn'),stop=$('rundownStopBtn');
+ if(state)state.textContent=rundownRunning?'REPRODUCCIÓN AUTOMÁTICA ACTIVA':'LISTA DETENIDA';
+ if(countdown)countdown.textContent=rundownRunning?'Siguiente gráfico en '+rundownSecondsLeft+' s':rundownCurrentIndex>=0?'En pausa · '+rundownEntryName(entries[rundownCurrentIndex]||{}):'Sin reproducción automática';
+ if(start)start.disabled=!entries.length||rundownRunning;if(pause)pause.disabled=!rundownRunning;if(stop)stop.disabled=!rundownRunning&&rundownCurrentIndex<0;
+}
+function addRundownEntry(){
+ const value=$('rundownSource')?.value;if(!value){toast('Selecciona un elemento para agregar');return}
+ const split=value.indexOf(':'),kind=value.slice(0,split),refId=value.slice(split+1),duration=Math.max(1,Math.min(3600,Number($('rundownDuration').value)||10));
+ data.rundown=Array.isArray(data.rundown)?data.rundown:[];data.rundown.push({id:'rundown-'+(crypto.randomUUID?.()||String(Date.now())),kind,refId,duration});save();toast('Agregado al Rundown');
+}
+function moveRundownEntry(index,delta){const list=data.rundown||[],next=index+delta;if(next<0||next>=list.length)return;[list[index],list[next]]=[list[next],list[index]];if(rundownCurrentIndex===index)rundownCurrentIndex=next;else if(rundownCurrentIndex===next)rundownCurrentIndex=index;save()}
+function removeRundownEntry(index){if(rundownRunning&&index===rundownCurrentIndex)pauseRundown();(data.rundown||[]).splice(index,1);if(rundownCurrentIndex===index)rundownCurrentIndex=-1;else if(index<rundownCurrentIndex)rundownCurrentIndex--;save()}
+function launchRundownEntry(index){
+ const entry=(data.rundown||[])[index];if(!entry)return;const snapshot=rundownSnapshot(entry);
+ data.previewSnapshot=JSON.parse(JSON.stringify(snapshot));data.programSnapshot=JSON.parse(JSON.stringify(snapshot));data.programEnabled=true;rundownCurrentIndex=index;
+ if(rundownRunning)rundownSecondsLeft=Math.max(1,Number(entry.duration)||10);
+ save();toast('Al aire: '+rundownEntryName(entry));
+}
+function startRundown(){
+ const entries=data.rundown||[];if(!entries.length)return;
+ if(rundownCurrentIndex<0||rundownCurrentIndex>=entries.length){rundownCurrentIndex=0;rundownSecondsLeft=Math.max(1,Number(entries[0].duration)||10);launchRundownEntry(0)}
+ else if(rundownSecondsLeft<=0)rundownSecondsLeft=Math.max(1,Number(entries[rundownCurrentIndex].duration)||10);
+ rundownRunning=true;clearInterval(rundownTimer);rundownTimer=setInterval(()=>{
+  if(!rundownRunning)return;rundownSecondsLeft--;
+  if(rundownSecondsLeft<=0){const next=rundownCurrentIndex+1;if(next>=(data.rundown||[]).length){pauseRundown();rundownCurrentIndex=-1;renderRundown();toast('Rundown finalizado');return}rundownSecondsLeft=Math.max(1,Number(data.rundown[next].duration)||10);launchRundownEntry(next)}
+  else renderRundown();
+ },1000);renderRundown();toast('Reproducción automática iniciada');
+}
+function pauseRundown(){rundownRunning=false;clearInterval(rundownTimer);rundownTimer=null;renderRundown();toast('Rundown pausado')}
+function stopRundown(){rundownRunning=false;clearInterval(rundownTimer);rundownTimer=null;rundownCurrentIndex=-1;rundownSecondsLeft=0;renderRundown();toast('Secuencia detenida; el gráfico al aire se mantiene')}
+$('rundownAddBtn')?.addEventListener('click',addRundownEntry);
+$('rundownStartBtn')?.addEventListener('click',startRundown);
+$('rundownPauseBtn')?.addEventListener('click',pauseRundown);
+$('rundownStopBtn')?.addEventListener('click',stopRundown);
