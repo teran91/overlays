@@ -21,13 +21,14 @@ function saveNowPlayingPreset(){const name=prompt('Nombre para este diseño de A
 function loadNowPlayingPreset(){const p=(data.nowPlayingPresets||[]).find(x=>x.id===$('npPresetSelect').value);if(!p)return;data.nowPlaying={...npDefaults,...p.settings};save();renderNowPlayingSettings();toast('Diseño aplicado')}
 function deleteNowPlayingPreset(){const id=$('npPresetSelect').value;if(!id)return;const p=(data.nowPlayingPresets||[]).find(x=>x.id===id);if(!p||!confirm('¿Eliminar el diseño '+p.name+'?'))return;data.nowPlayingPresets=data.nowPlayingPresets.filter(x=>x.id!==id);save();renderNowPlayingPresets();toast('Diseño eliminado')}
 function render(){
- renderGraphicTemplateGallery();
- renderSchedules();
- renderScenes();
- renderStudioElements();
- renderPreviewProgram();
- renderRundown();
- renderNowPlayingSettings();
+ const renderStep=(name,fn)=>{try{fn()}catch(err){console.error('Error al renderizar '+name+':',err);toast('Error en '+name+'. Revisa la consola.')}};
+ renderStep('Galería de gráficos',renderGraphicTemplateGallery);
+ renderStep('Programaciones',renderSchedules);
+ renderStep('Escenas',renderScenes);
+ renderStep('Capas de estudio',renderStudioElements);
+ renderStep('PREVIEW / PROGRAMA',renderPreviewProgram);
+ renderStep('Pauta',renderRundown);
+ renderStep('Ahora suena',renderNowPlayingSettings);
  const list=$('overlayList');list.innerHTML='';
  if(!data.items.length){list.innerHTML='<div class="empty-state">Todavía no tienes overlays.<br>Selecciona <b>Agregar URL</b> para incorporar tu primera fuente.</div>'}
  const scheduledIds=new Set((data.scheduleGroups||[]).flatMap(g=>g.itemIds||[]));
@@ -44,7 +45,7 @@ function render(){
  $('fadeIn').value=data.fadeIn;$('fadeOut').value=data.fadeOut;$('inValue').textContent=(data.fadeIn/1000).toFixed(1)+' s';$('outValue').textContent=(data.fadeOut/1000).toFixed(1)+' s';
  $('outputUrl').value=new URL('overlay.html',location.href).href;
  $('activeCount').textContent=data.items.filter(x=>x.enabled).length+' activos';
- renderEditor();
+ renderStep('Editor',renderEditor);
 }
 function move(i,d){let j=i+d;if(j<0||j>=data.items.length)return;[data.items[i],data.items[j]]=[data.items[j],data.items[i]];save()}
 function removeItem(i){if(confirm('¿Eliminar \"'+data.items[i].name+'\"?')){const removed=data.items[i];data.items.splice(i,1);if(selectedId===removed.id)selectedId=null;save()}}
