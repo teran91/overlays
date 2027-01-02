@@ -169,3 +169,21 @@
 .tv-design-promo .tv-copy .tv-tag{background:#fff;color:#b90016}
 .tv-design-promo .tv-copy strong{text-transform:uppercase;font-family:'Bebas Neue',sans-serif;font-size:clamp(16px,5cqw,48px)}
 .tv-design-promo .tv-copy span{background:#fff;color:#171717;padding:.25em .6em;font-weight:800}
+
+
+/* Overlays Studio: nueva navegación profesional, conservando los módulos existentes */
+.studio-shell{min-height:calc(100vh - 76px);display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1600px;margin:auto}
+.studio-sidebar{position:sticky;top:0;height:calc(100vh - 0px);padding:28px 14px;border-right:1px solid #ffffff12;background:#0d1425;display:flex;flex-direction:column;gap:7px}
+.sidebar-caption{padding:8px 12px;color:#68799e;font-size:9px;font-weight:800;letter-spacing:1.8px}
+.studio-nav{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;color:#aebbd6;text-decoration:none;font-size:13px;font-weight:600;transition:.18s}
+.studio-nav:hover,.studio-nav.active{background:linear-gradient(100deg,#28345a,#202b45);color:#fff}
+.studio-nav.active{box-shadow:inset 3px 0 #9baaff}
+.sidebar-bottom{margin-top:auto}
+.sidebar-status{display:flex;align-items:center;gap:9px;padding:12px;color:#9eabc5;font-size:11px}
+.sidebar-status i{width:8px;height:8px;border-radius:50%;background:#55d6a5;box-shadow:0 0 0 4px #55d6a51a}
+.studio-shell>.wrap{width:100%;max-width:1250px;padding-top:38px}
+.studio-shell .hero{padding:26px;border:1px solid #293654;border-radius:18px;background:linear-gradient(115deg,#172440,#111a2e 68%,#24234a);margin-bottom:30px}
+.studio-shell .hero h1{font-size:clamp(34px,4.5vw,54px)}
+.studio-shell .toolbar{scroll-margin-top:22px}
+.studio-shell section[id]{scroll-margin-top:22px}
+@media(max-width:850px){.studio-shell{grid-template-columns:1fr}.studio-sidebar{position:sticky;z-index:20;top:0;height:auto;padding:8px 12px;border-right:0;border-bottom:1px solid #ffffff18;flex-direction:row;overflow-x:auto;gap:4px}.sidebar-caption,.sidebar-status{display:none}.studio-nav{flex:0 0 auto;padding:10px 12px;font-size:11px}.studio-shell>.wrap{padding:25px 16px 55px}.studio-shell .hero{padding:20px;margin-bottom:25px}}
