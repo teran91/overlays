@@ -10,6 +10,7 @@ function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setT
 function safeUrl(s){try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)}catch{return false}}
 function render(){
  renderSchedules();
+ renderScenes();
  const list=$('overlayList');list.innerHTML='';
  if(!data.items.length){list.innerHTML='<div class="empty-state">Todavía no tienes overlays.<br>Selecciona <b>Agregar URL</b> para incorporar tu primera fuente.</div>'}
  const scheduledIds=new Set((data.scheduleGroups||[]).flatMap(g=>g.itemIds||[]));
