@@ -10,7 +10,7 @@
   <div class="brand"><span class="brand-mark">OL</span><div><strong>Overlays Live</strong><small>Panel de control</small></div></div>
   <div style="display:flex;gap:12px;align-items:center"><button class="secondary" id="logoutBtn" type="button" hidden>Cerrar sesión</button><a class="output-link" href="overlay.html" target="_blank">Abrir salida OBS ↗</a></div>
 </header>
-<section id="loginPanel" class="login-panel"><form id="loginForm"><p class="eyebrow">ACCESO ADMINISTRADOR</p><h2>Iniciar sesión</h2><p>Ingresa con tu cuenta autorizada para administrar los overlays.</p><label>Correo electrónico<input id="loginEmail" type="email" autocomplete="username" required></label><label>Contraseña<input id="loginPassword" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Ingresar</button><p id="loginError" class="login-error" role="alert"></p></form></section><div id="appContent" hidden><div class="studio-shell"><aside class="studio-sidebar"><div class="sidebar-caption">ESTUDIO</div><a class="studio-nav active" href="#studio-home">⌂ <span>Inicio</span></a><a class="studio-nav" href="#graphic-templates">▦ <span>Gráficos y fuentes</span></a><a class="studio-nav" href="#studio-now-playing">♫ <span>Ahora suena</span></a><a class="studio-nav" href="#studio-schedules">◷ <span>Automatización</span></a><a class="studio-nav" href="#studio-elements">▤ <span>Capas</span></a><a class="studio-nav" href="#studio-program">◉ <span>Preview / Program</span></a><a class="studio-nav" href="#studio-rundown">☷ <span>Rundown</span></a><a class="studio-nav" href="#studio-editor">✥ <span>Composición</span></a><a class="studio-nav" href="#studio-output">▣ <span>Salida OBS</span></a><div class="sidebar-caption sidebar-bottom">PRODUCCIÓN</div><div class="sidebar-status"><i></i><span>Panel conectado</span></div></aside><main class="wrap">
+<section id="loginPanel" class="login-panel"><form id="loginForm"><p class="eyebrow">ACCESO ADMINISTRADOR</p><h2>Iniciar sesión</h2><p>Ingresa con tu cuenta autorizada para administrar los overlays.</p><label>Correo electrónico<input id="loginEmail" type="email" autocomplete="username" required></label><label>Contraseña<input id="loginPassword" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Ingresar</button><p id="loginError" class="login-error" role="alert"></p></form></section><div id="appContent" hidden><div class="studio-shell"><aside class="studio-sidebar"><div class="sidebar-caption">ESTUDIO</div><a class="studio-nav active" href="#studio-home">⌂ <span>Inicio</span></a><a class="studio-nav" href="#graphic-templates">▦ <span>Gráficos y fuentes</span></a><a class="studio-nav" href="#studio-now-playing">♫ <span>Ahora suena</span></a><a class="studio-nav" href="#studio-schedules">◷ <span>Automatización</span></a><a class="studio-nav" href="#studio-elements">▤ <span>Capas</span></a><a class="studio-nav" href="#studio-program">◉ <span>Preview / Program</span></a><a class="studio-nav" href="#studio-scenes">▧ <span>Escenas</span></a><a class="studio-nav" href="#studio-rundown">☷ <span>Rundown</span></a><a class="studio-nav" href="#studio-editor">✥ <span>Composición</span></a><a class="studio-nav" href="#studio-output">▣ <span>Salida OBS</span></a><div class="sidebar-caption sidebar-bottom">PRODUCCIÓN</div><div class="sidebar-status"><i></i><span>Panel conectado</span></div></aside><main class="wrap">
   <section class="hero" id="studio-home">
     <div><p class="eyebrow">CENTRO DE CONTROL</p><h1>Una pantalla.<br><em>Todos tus overlays.</em></h1>
     <p class="sub">Agrupa páginas externas en una sola salida para OBS. Controla qué aparece, el orden de las capas y las transiciones.</p></div>
@@ -73,7 +73,7 @@
       </div>
     </div>
   </section>
-  <section class="settings panel">
+  <section class="settings panel" id="studio-transitions">
     <div><h2>Transiciones</h2><p>Duración aplicada al activar y retirar overlays.</p></div>
     <div class="timings">
       <label>Entrada <output id="inValue">0,8 s</output><input id="fadeIn" type="range" min="0" max="3000" step="100" value="800"></label>
@@ -164,4 +164,46 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="app.js"></script>
+<script>
+(()=> {
+  const main=document.querySelector('.studio-shell > main');
+  const navLinks=[...document.querySelectorAll('.studio-nav')];
+  if(!main||!navLinks.length)return;
+  const views={
+    'studio-home':['studio-home','studio-program'],
+    'graphic-templates':['graphic-templates'],
+    'studio-now-playing':['studio-now-playing'],
+    'studio-schedules':['studio-schedules'],
+    'studio-elements':['studio-library','overlayList','studio-elements'],
+    'studio-program':['studio-program'],
+    'studio-scenes':['studio-scenes'],
+    'studio-rundown':['studio-rundown'],
+    'studio-editor':['studio-editor','studio-transitions'],
+    'studio-output':['studio-output']
+  };
+  function showView(id){
+    const visible=new Set(views[id]||views['studio-home']);
+    [...main.children].forEach(el=>{
+      const show=visible.has(el.id);
+      el.classList.toggle('studio-view-hidden',!show);
+    });
+    navLinks.forEach(link=>{
+      const active=link.getAttribute('href')==='#'+id;
+      link.classList.toggle('active',active);
+      if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+    });
+    if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+    main.scrollTop=0;
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  navLinks.forEach(link=>link.addEventListener('click',event=>{
+    const id=link.getAttribute('href').slice(1);
+    if(!views[id])return;
+    event.preventDefault();
+    showView(id);
+  }));
+  showView('studio-home');
+})();
+</script>
+
 </body></html>
