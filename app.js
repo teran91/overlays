@@ -191,6 +191,7 @@ function renderPreviewProgram(){
  programStatus.textContent=program?'Programa en emisión':'Control directo';
  programDetails.textContent=program?(programNames.length?programNames.join(' · '):'Programa sin gráficos manuales.'):'La salida sigue los interruptores actuales.';
  take.disabled=!preview;
+ sendPreviewData();
  const liveBadge=document.querySelector('.program-live-indicator');
  if(liveBadge)liveBadge.innerHTML=program?'<i></i> PROGRAMA ACTIVO':'<i></i> CONTROL DIRECTO';
 }
@@ -200,3 +201,7 @@ function returnToDirectControl(){if(!data.programEnabled)return;data.programEnab
 $('preparePreviewBtn')?.addEventListener('click',preparePreview);
 $('takeLiveBtn')?.addEventListener('click',takePreviewLive);
 $('returnDirectBtn')?.addEventListener('click',returnToDirectControl);
+
+function sendPreviewData(){const frame=$('previewMonitor');if(frame?.contentWindow)frame.contentWindow.postMessage({type:'overlays-preview-data',data},location.origin)}
+$('previewMonitor')?.addEventListener('load',sendPreviewData);
+window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==$('previewMonitor')?.contentWindow||event.data?.type!=='overlays-preview-ready')return;sendPreviewData()});
