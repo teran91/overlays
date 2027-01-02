@@ -134,8 +134,28 @@ auth.onAuthStateChanged(async user=>{
  if(!user){$('loginPanel').hidden=false;$('appContent').hidden=true;$('logoutBtn').hidden=true;firebaseReady=false;if(remoteListener)db.ref('overlays').off('value',remoteListener);return}
  if(user.uid!==ADMIN_UID){await auth.signOut();loginError.textContent='Esta cuenta no tiene permisos de administración.';return}
  $('loginPanel').hidden=true;$('appContent').hidden=false;$('logoutBtn').hidden=false;
- remoteListener=snapshot=>{const remote=snapshot.val();if(remote&&Array.isArray(remote.items)){applyingRemote=true;data=remote;localStorage.setItem(KEY,JSON.stringify(data));render();applyingRemote=false}else if(remote===null){db.ref('overlays').set(data).catch(console.error)}firebaseReady=true};
- db.ref('overlays').on('value',remoteListener);
+ remoteListener=snapshot=>{
+  const remote=snapshot.val();
+  if(remote&&remote.items&&typeof remote.items==='object'){
+   const remoteItems=Array.isArray(remote.items)?remote.items:Object.keys(remote.items).sort((a,b)=>Number(a)-Number(b)).map(k=>remote.items[k]);
+   applyingRemote=true;
+   data={...remote,items:remoteItems};
+   localStorage.setItem(KEY,JSON.stringify(data));
+   try{render()}catch(err){console.error('Error al mostrar overlays recibidos:',err);toast('Los datos llegaron, pero hubo un error al mostrarlos. Revisa la consola.')}
+   finally{applyingRemote=false}
+  }else if(remote===null){
+   console.warn('Firebase no contiene el nodo overlays; se conserva la información local sin sobrescribir la nube.');
+  }else{
+   console.error('Estructura de overlays no reconocida:',remote);
+   toast('Se recibió información de Firebase con un formato no reconocido.');
+  }
+  firebaseReady=true
+ };
+ db.ref('overlays').on('value',remoteListener,error=>{
+  console.error('Error leyendo overlays desde Firebase:',error);
+  loginError.textContent='No se pudieron cargar los overlays: '+(error.message||error.code||'error de conexión');
+  toast('Error al cargar overlays desde Firebase');
+ });
 });
 render();
 function applyLowerThirdStyle(el,item){const s={...lowerThirdDefaults.informativo,...item};el.classList.add('lt-layout-'+(s.layout||'classic'));el.style.setProperty('--lt-primary-bg',s.primaryBg);el.style.setProperty('--lt-secondary-bg',s.secondaryBg);el.style.setProperty('--lt-accent',s.accentColor);el.style.setProperty('--lt-primary-text',s.primaryText);el.style.setProperty('--lt-secondary-text',s.secondaryText);el.style.setProperty('--lt-font',"'"+String(s.fontFamily||'Montserrat').replace(/[^a-zA-Z0-9 ]/g,'')+"'");el.style.setProperty('--lt-title-size',(Number(s.titleSize)||42)+'px');el.style.setProperty('--lt-subtitle-size',(Number(s.subtitleSize)||22)+'px');el.style.setProperty('--lt-radius',(Number(s.radius)||0)+'px');el.style.setProperty('--lt-logo-width',(Number(s.logoWidth)||18)+'%');el.style.setProperty('--lt-align',s.align||'left');el.style.setProperty('--lt-title-font',"'"+String(s.titleFont&&s.titleFont!=='inherit'?s.titleFont:s.fontFamily||'Montserrat').replace(/[^a-zA-Z0-9 ]/g,'')+"'");el.style.setProperty('--lt-subtitle-font',"'"+String(s.subtitleFont&&s.subtitleFont!=='inherit'?s.subtitleFont:s.fontFamily||'Montserrat').replace(/[^a-zA-Z0-9 ]/g,'')+"'");el.style.setProperty('--lt-extra-font',"'"+String(s.extraFont&&s.extraFont!=='inherit'?s.extraFont:s.fontFamily||'Montserrat').replace(/[^a-zA-Z0-9 ]/g,'')+"'");el.style.setProperty('--lt-extra-size',(Number(s.extraSize)||16)+'px');el.style.setProperty('--lt-extra-color',s.extraColor||'#ffffff');el.style.setProperty('--lt-shadow-color',s.textShadowColor||'#000000');el.style.setProperty('--lt-shadow-blur',(Number(s.textShadowBlur)||0)+'px');el.style.setProperty('--lt-3d-depth',(Number(s.text3DDepth)||4)+'px');el.classList.remove('lt-text-none','lt-text-shadow','lt-text-3d','lt-text-outline');el.classList.add('lt-text-'+(s.textEffect||'none'));el.style.setProperty('--lt-bg-speed',({slow:'18s',normal:'10s',fast:'5s'})[s.backgroundSpeed]||'10s');el.classList.remove('lt-bg-none','lt-bg-shine','lt-bg-lines','lt-bg-gradient','lt-bg-particles');el.classList.add('lt-bg-'+(s.backgroundAnimation||'none'))}
