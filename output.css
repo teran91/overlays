@@ -151,3 +151,5 @@
 .tv-design-promo .tv-copy .tv-tag{background:#fff;color:#b90016}
 .tv-design-promo .tv-copy strong{text-transform:uppercase;font-family:'Bebas Neue',sans-serif;font-size:clamp(16px,5cqw,48px)}
 .tv-design-promo .tv-copy span{background:#fff;color:#171717;padding:.25em .6em;font-weight:800}
+
+.layer-studio-element{display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box}.layer-studio-element.studioText{justify-content:flex-start;align-items:center;padding:1%;font-weight:800;line-height:1.05;text-shadow:0 2px 5px #0009;white-space:pre-wrap;overflow-wrap:anywhere}.layer-studio-element.studioImage img{width:100%;height:100%;object-fit:contain}.layer-studio-element.studioShape .studio-shape{width:100%;height:100%;border:1px solid #ffffff55;box-shadow:0 3px 12px #0005}
