@@ -31,8 +31,7 @@ function render(){
  renderStep('Ahora suena',renderNowPlayingSettings);
  const list=$('overlayList');list.innerHTML='';
  if(!data.items.length){list.innerHTML='<div class="empty-state">Todavía no tienes overlays.<br>Selecciona <b>Agregar URL</b> para incorporar tu primera fuente.</div>'}
- const scheduledIds=new Set((data.scheduleGroups||[]).flatMap(g=>g.itemIds||[]));
-  const visibleItems=data.items.map((it,i)=>({it,i})).filter(({it})=>it.type!=='lowerthird'||!scheduledIds.has(it.id));
+ const visibleItems=data.items.map((it,i)=>({it,i}));
   if(!visibleItems.length){list.innerHTML='<div class="empty-state">No hay overlays manuales disponibles. Los Lower Thirds programados se administran desde Programación de Lower Thirds.</div>'}
   visibleItems.forEach(({it,i})=>{
   const el=document.createElement('article');el.className='overlay-card';
